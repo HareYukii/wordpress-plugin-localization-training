@@ -1,5 +1,6 @@
 """One QLoRA adapter for offline WordPress file and function review."""
 import argparse
+import gc
 import hashlib
 import http.client
 import json
@@ -30,7 +31,20 @@ SCORER_SHA256 = "817b84c44490b6936dc73994a4bf9726730e632ea298ddb21c39d1314cbc026
 
 
 def save_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    payload = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            stream.write(payload.encode("utf-8"))
+            stream.flush()
+            os.fsync(stream.fileno())
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def runpod_action(pod_id, *, stop=False):
@@ -84,6 +98,10 @@ def load_base(ref, device, cache_dir):
     import torch
     from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText, AutoTokenizer
 
+    # A staged experiment loads another 27B model after the previous phase returns.
+    gc.collect()
+    if device == "cuda":
+        torch.cuda.empty_cache()
     name = ref["model"]
     options = {"revision": ref["revision"], "cache_dir": cache_dir, "trust_remote_code": False}
     if name == MODEL and ref["revision"]:
@@ -166,7 +184,7 @@ def comparison_reference(directory, manifest):
     return json.loads((directory / "best.json").read_text())["scores"]["file_recall"]
 
 
-def train(args):
+def train(args, *, initial_scores=None):
     import torch
     from transformers import set_seed
     set_seed(args.seed)
@@ -223,7 +241,12 @@ def train(args):
                 print(f"Step {step} loss {loss_sum / args.accumulation:.5f}", flush=True)
             if step % args.eval_steps and step != budget:
                 continue
-            scores = evaluate(db, scorer, **settings)
+            if step == 0 and initial_scores is not None:
+                print("Reusing development scores for the same frozen base and sample", flush=True)
+                scores = initial_scores
+            else:
+                print(f"Development evaluation: step={step} dev_cases={args.dev_cases}", flush=True)
+                scores = evaluate(db, scorer, **settings)
             if baseline is None:
                 baseline = scores
             if file_reference is None:
@@ -249,6 +272,13 @@ def train(args):
     return run
 
 
+def adapter_scorer(run, adapter_dir, cache_dir):
+    from peft import PeftModel
+    base, tokenizer = load_base(run["base"], run["device"], cache_dir)
+    model = PeftModel.from_pretrained(base, adapter_dir).eval()
+    return Ranker(model, tokenizer, run["max_length"], run["max_windows"])
+
+
 def predict_final(args):
     """Blind inference on the frozen offline release archives, without reading the scorer keys."""
     if not (args.run_dir / "COMPLETE").is_file():
@@ -265,10 +295,7 @@ def predict_final(args):
     if hashlib.sha256(raw).hexdigest() != frozen["sha256"]["cases.jsonl"]:
         raise ValueError("Unexpected final input manifest")
     cases = [json.loads(s) for s in raw.splitlines()]
-    from peft import PeftModel
-    base, tokenizer = load_base(run["base"], run["device"], args.cache_dir)
-    model = PeftModel.from_pretrained(base, args.run_dir / best["adapter"]).eval()
-    scorer = Ranker(model, tokenizer, run["max_length"], run["max_windows"])
+    scorer = adapter_scorer(run, args.run_dir / best["adapter"], args.cache_dir)
     cfg = run["evaluation"]
     args.predictions.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.predictions.parent,
@@ -298,26 +325,27 @@ def predict_final(args):
         tmp.unlink(missing_ok=True)
 
 
-def score_final_predictions(directory, predictions, top_k):
+def score_final_predictions(directory, predictions, top_k, *, stdout=None):
     data.verified_json(directory / "manifest.json", data.HOLDOUT_MANIFEST)
     script = directory / "holdout.py"
     if data.file_digest(script) != SCORER_SHA256:
         raise ValueError(f"Expected holdout scorer at {HOLDOUT_REVISION}")
     command = [sys.executable, "-I", str(script), "score", "--predictions", str(predictions), "--top-k", str(top_k)]
-    subprocess.run(command, check=True)
+    subprocess.run(command, check=True, stdout=stdout)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode", choices=["prepare", "smoke", "train", "predict", "final-eval"], default="prepare")
+    p.add_argument("--mode", choices=["prepare", "smoke", "train", "experiment", "predict", "final-eval"],
+                   default="prepare")
     p.add_argument("--wisp-dir", type=Path, help="WISP development catalogue and plugin archives")
     p.add_argument("--benchmark-dir", type=Path, help="wordpress-cve-benchmark v2.1.0 checkout")
     p.add_argument("--archive-cache", type=Path, help="Variant A loader's ZIP cache (default: CHECKOUT/cache/zips)")
     p.add_argument("--holdout-dir", type=Path, default=data.HOLDOUT_DIR)
     p.add_argument("--data", type=Path, default=Path("wp-review.sqlite"))
-    p.add_argument("--run-dir", type=Path, help="New output directory for training or completed run for predict")
+    p.add_argument("--run-dir", type=Path, help="Training output, resumable experiment, or completed run for predict")
     p.add_argument("--stop-pod-on-complete", action="store_true",
-                   help="Request a stop of this Runpod Pod after successfully saving the training run")
+                   help="Stop this Pod after saving the training run or the entire staged experiment")
     p.add_argument("--inputs-dir", type=Path, help="Frozen ZIPs restored by holdout.py prepare")
     p.add_argument("--predictions", type=Path, help="Ranked predictions JSONL written by predict or read by final-eval")
     p.add_argument("--model", default=MODEL)
@@ -334,7 +362,7 @@ def main():
     p.add_argument("--max-steps", type=int, default=120)
     p.add_argument("--eval-steps", type=int, default=40)
     p.add_argument("--dev-cases", type=int,
-                   help="Dev releases per stratum, 0 for all (default: all in train, 1 in smoke)")
+                   help="Dev releases per stratum, 0 for all (default: 8 in train, 1 in smoke)")
     p.add_argument("--patience", type=int, default=3)
     p.add_argument("--accumulation", type=int, default=8)
     p.add_argument("--lr", type=float, default=1e-4)
@@ -344,12 +372,14 @@ def main():
     p.add_argument("--max-file-drop", type=float, default=.03)
     p.add_argument("--max-flag-rise", type=float, default=.03)
     args = p.parse_args()
-    if args.stop_pod_on_complete and args.mode != "train":
-        p.error("--stop-pod-on-complete requires --mode train")
+    if args.stop_pod_on_complete and args.mode not in ("train", "experiment"):
+        p.error("--stop-pod-on-complete requires --mode train or experiment")
     if args.file_reference and (args.mode not in ("train", "smoke") or args.tasks != "joint"):
         p.error("--file-reference applies to joint training")
     if args.dev_cases is None:
-        args.dev_cases = 1 if args.mode == "smoke" else 0
+        args.dev_cases = 1 if args.mode == "smoke" else 8
+    if args.mode == "experiment" and not (args.run_dir and args.inputs_dir and args.dev_cases == 8 and args.tasks == "joint"):
+        p.error("experiment requires --run-dir, --inputs-dir, joint tasks and 8 development cases per stratum")
     if args.dev_cases < 0 or min(args.max_steps, args.eval_steps, args.accumulation, args.max_windows,
            args.max_length, args.top_k, args.file_k, args.patience) < 1:
         p.error("Step, length and ranking budgets must be positive")
@@ -370,8 +400,13 @@ def main():
             p.error("predict requires --run-dir, --inputs-dir and --predictions")
         predict_final(args)
     else:
+        if args.mode == "experiment":
+            from wp_experiment import run_experiment
+            runner = run_experiment
+        else:
+            runner = train
         if not args.stop_pod_on_complete:
-            train(args)
+            runner(args)
             return
         pod_id = os.environ.get("RUNPOD_POD_ID", "")
         if not re.fullmatch(r"[A-Za-z0-9_-]+", pod_id) or not os.environ.get("RUNPOD_API_KEY"):
@@ -379,12 +414,17 @@ def main():
         pod = runpod_action(pod_id)
         if pod.get("id") != pod_id or "stop" not in pod.get("actions", []):
             raise RuntimeError("Runpod does not offer stop for this Pod")
-        run = train(args)
+        run = runner(args)
         completion = json.loads((run / "COMPLETE").read_text())
-        best = json.loads((run / "best.json").read_text())
-        print(json.dumps(dict(event="training_complete", pod_id=pod_id, run_dir=str(run.resolve()),
-                              steps=completion["steps"], reason=completion["reason"], best_step=best["step"],
-                              meets_dev_limits=best["meets_dev_limits"])), flush=True)
+        receipt = dict(event="training_complete", pod_id=pod_id, run_dir=str(run.resolve()),
+                       steps=completion["steps"], reason=completion["reason"])
+        if args.mode == "experiment":
+            receipt.update(best_step=completion["best_step"], meets_dev_limits=completion["best_step"] is not None,
+                           final_evaluation=completion["final_evaluation"])
+        else:
+            best = json.loads((run / "best.json").read_text())
+            receipt.update(best_step=best["step"], meets_dev_limits=best["meets_dev_limits"])
+        print(json.dumps(receipt), flush=True)
         runpod_action(pod_id, stop=True)
 
 

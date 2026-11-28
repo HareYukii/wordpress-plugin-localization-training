@@ -15,7 +15,7 @@
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_wp_training
+python -m unittest discover -v
 ```
 
 1. WISP 배포본에서 `WISP-1108-CVE-Dataset.csv`와 `plugins.zip`을 같은 디렉터리에 놓는다. 이미 압축을 풀었다면 같은 위치의 `plugins/`도 읽는다. WISP에서 읽는 자료는 개발용 1,108행 카탈로그다. 카탈로그의 플러그인 식별자·버전이 원본 ZIP 경로와 어긋나는 39행을 제외한다. [WISP-1108 원본 파일](https://zenodo.org/records/21627535)
@@ -44,7 +44,24 @@ python train.py --mode prepare --wisp-dir "$WISP_DIR" --benchmark-dir "$BENCH_DI
 
 원본 인덱스에 최종 세트 제외 키를 적용한 시점의 자동 양성 후보는 HIGH 5개와 MEDIUM 1,280개다. HIGH 5개 모두 수동 판정이 `unclear`이고, MEDIUM 17개도 수동 검토에서 제외되어 **소스 복원 전 후보는 MEDIUM 1,263개**다. ZIP 복원, 문맥 중복 제거, 개발 분할을 거치면 학습에 쓰이는 수는 더 줄어든다. 개발 평가에서 HIGH 표본이 0개이면 재현율은 `null`로 기록한다.
 
-## 한 모델을 학습하고 고르기
+## 8개로 실험하고 16개로 재확인하기
+
+권장 실행은 `--mode experiment`다. 고정 세트의 입력 ZIP을 먼저 복원해 두면 한 명령이 두 번의 공동 학습, 후보 재평가, 최종 모델 채점과 선택적 Pod 정지까지 수행한다. ZIP 복원은 입력의 체크섬만 확인한다. 저장소를 새로 복제했다면 `git submodule update --init`으로 고정 세트를 가져온다.
+
+```sh
+python wordpress-plugin-localization-holdout/holdout.py prepare --cache-dir "$REVIEW_DIR/final-inputs"
+python -u train.py --mode experiment --data "$REVIEW_DIR/train.sqlite" \
+  --run-dir "$REVIEW_DIR/runs/staged-01" --inputs-dir "$REVIEW_DIR/final-inputs" \
+  --stop-pod-on-complete
+```
+
+1. **8개씩 비교한다.** 기존 학습률(`--lr`, 기본 0.0001)과 그 절반(기본 0.00005)으로 각각 같은 기본 모델에서 시작한다. 같은 시드, 같은 학습 예제 순서, 같은 평가 사례를 쓴다. 기본 설정은 실험당 최대 120스텝이고 0·40·80·120스텝에서 평가한다. 두 번째 실험은 동일한 학습 전 모델의 8개 평가 점수를 재사용한다. 각 평가에는 WISP, Variant A 양성, 패치된 음성에서 각각 최대 8개 릴리스가 들어간다.
+2. **통과한 체크포인트만 16개씩 재평가한다.** 실제 선택 경로와 함수의 재현율이 학습 전보다 엄격히 높고, 파일 재현율 하락과 패치 음성 경고율 상승이 각각 3%p 이내여야 한다. 각 학습률에서 최대 한 개의 학습된 체크포인트가 올라간다. 한 개라도 진출하면 학습 전 모델도 같은 16개에서 한 번 평가해 비교 기준을 만든다. 16개에는 처음 8개가 포함된다. 가중치는 고정하고 같은 조건을 재적용한다. 통과 후보 중 실제 경로와 함수의 재현율이 가장 높은 모델을 고른다. 동률이면 정답 파일에서의 함수 재현율, 파일 재현율, 더 낮은 음성 경고율 순으로 비교하고 전부 같으면 처음 학습률을 선택한다.
+3. **선택한 모델 한 개만 최종 채점한다.** `selection.json`에 어댑터 해시, 스텝, K와 임곗값을 저장한 뒤 고정된 52개 릴리스의 예측을 만들고 공식 채점기를 한 번 실행한다. 어떤 단계에서든 후보가 없으면 `COMPLETE`에 `final_evaluation: withheld`와 탈락 단계를 남긴다. 자동 정지를 켰다면 성공적으로 채점했을 때와 보류했을 때 모두 마지막에 Pod를 정지한다.
+
+실행 디렉터리의 `trial-*/dev-*.json`과 `screen-8.json`에는 8개 평가, `dev16-*.json`에는 기준 모델과 진출 후보의 16개 평가, `final.json`에는 최종 성능이 기록된다. 동일한 명령을 같은 실행 디렉터리로 다시 실행하면 완료된 단계와 확정한 선택을 재사용한다. 중단된 단일 학습은 이전 시도를 보관하고 해당 학습률로 처음부터 시작한다. 공식 채점이 시작된 뒤 중단된 경우에는 채점 기록을 복구하고, 기록이 불완전하면 예측과 기록을 보존한 채 오류를 보고한다.
+
+## 개별 학습 실행
 
 ```sh
 python train.py --mode smoke --data "$REVIEW_DIR/train.sqlite" --run-dir "$REVIEW_DIR/smoke"
@@ -60,7 +77,7 @@ python train.py --mode train --tasks joint --data "$REVIEW_DIR/train.sqlite" \
 
 기존 Pod에서 동일한 모델의 완료된 실행과 가중치가 남아 있으면 해당 커밋을 재사용한다. 커밋을 명시하려면 `--revision`, 로컬 가중치 디렉터리를 지정하려면 `--model`을 사용한다. 기준 실행과 공동 실행은 같은 데이터 파일, 기본 모델, 개발 평가 설정을 사용해야 한다. 각 실행에는 새 `--run-dir`를 지정한다.
 
-학습은 기본 120스텝, 스텝당 8개 예제다. 시작 시점과 40스텝마다, 마지막 스텝에서 개발 세트를 평가한다. 기본 학습은 준비된 개발 릴리스 전체를 쓴다. 빠르게 비교할 때는 두 실행 모두에 같은 `--dev-cases 4`처럼 상한을 준다. 이는 출처·라벨별 릴리스 상한이며, 해당 결과는 부분집합 점수다.
+학습은 기본 120스텝, 스텝당 8개 예제다. 시작 시점과 40스텝마다, 마지막 스텝에서 개발 세트를 평가한다. 개별 학습도 기본값은 출처·라벨별 최대 8개 릴리스다. `--dev-cases 0`이면 준비된 개발 릴리스 전체를 사용한다.
 
 | 개발 지표 | 해석 |
 |---|---|
@@ -74,7 +91,7 @@ python train.py --mode train --tasks joint --data "$REVIEW_DIR/train.sqlite" \
 
 ## 학습 직후 Pod 정지와 ChatGPT dot 알림
 
-마지막 학습 실행에 `--stop-pod-on-complete`를 추가하면, 스텝 한도 도달 또는 조기 종료 시 선택된 어댑터·마지막 어댑터·평가 결과를 저장한 후 **현재 Pod**에 정지를 요청한다. 이 시점은 별도 명령인 최종 세트 예측·채점보다 앞선다. 학습이나 저장이 실패하면 Pod은 오류 확인을 위해 계속 실행된다. 정지 요청이 거절되면 실행 로그에 오류가 남는다. [Runpod의 정지 동작](https://pkg.go.dev/github.com/runpod/go-sdk/v2/lib/pods#Client.PodAction)
+`--stop-pod-on-complete`는 `--mode experiment`에서 최종 채점 또는 보류 결정을 저장한 뒤 **현재 Pod**에 정지를 요청한다. `--mode train`으로 개별 학습을 실행한 경우에는 해당 학습과 개발 평가를 저장한 시점에 정지를 요청한다. 학습이나 저장이 실패하면 오류가 로그에 남고 Pod에서 확인할 수 있다. [Runpod의 정지 동작](https://pkg.go.dev/github.com/runpod/go-sdk/v2/lib/pods#Client.PodAction)
 
 Pod에 `RUNPOD_POD_ID`가 제공되고 조회·정지 권한을 가진 `RUNPOD_API_KEY`가 환경 변수로 설정돼 있어야 한다. 결과 디렉터리와 로그는 정지 후에도 유지되는 볼륨에 둔다. 다음은 파일 전용 기준 실험까지 마친 후 Pod 안에서 실행하는 예다. 실행마다 고유한 디렉터리와 로그 이름을 사용한다.
 
@@ -96,7 +113,7 @@ ssh wp-training 'tail -n +1 -F /workspace/wp-review/joint-01.log' > joint-01.loc
 
 ## 고정 최종 세트로 한 번 평가하기
 
-체크포인트와 K를 확정한 뒤 아래 명령을 실행한다. `predict`는 고정된 플러그인 52개 버전의 ZIP에서 PHP 파일을 읽고, 선택한 파일에서 추출한 실제 함수명을 출력한다. 이때 사용하는 파일 수·함수 수·임곗값은 선택한 실험에 저장된 값이다.
+단계별 실험은 최종 예측과 채점을 자동으로 처리한다. 아래 명령은 개별 학습에서 체크포인트와 K를 별도로 확정한 경우에 사용한다. `predict`는 고정된 플러그인 52개 버전의 ZIP에서 PHP 파일을 읽고, 선택한 파일에서 추출한 실제 함수명을 출력한다. 이때 사용하는 파일 수·함수 수·임곗값은 선택한 실험에 저장된 값이다.
 
 ```sh
 python wordpress-plugin-localization-holdout/holdout.py prepare --cache-dir "$REVIEW_DIR/final-inputs"

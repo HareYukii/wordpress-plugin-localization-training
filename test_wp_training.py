@@ -223,6 +223,10 @@ class TrainingTests(unittest.TestCase):
             last = json.loads((run / "last.json").read_text())
             after = load_file(str(run / last["adapter"] / "adapter_model.safetensors"))
             self.assertTrue(any(not torch.equal(before[k], after[k]) for k in before if "lora_B" in k))
+            # Both caps cover this entire tiny dev set. Reloading the saved adapter must reproduce its scores.
+            from wp_experiment import evaluate_adapter
+            options = SimpleNamespace(data=args.data, cache_dir=None, seed=42)
+            self.assertEqual(evaluate_adapter(options, run, last["adapter"], 16), last["scores"])
             reference = json.loads((file_run / "best.json").read_text())["scores"]["file_recall"]
             self.assertEqual(json.loads((run / "manifest.json").read_text())["file_reference_recall"], reference)
             self.assertEqual(json.loads((run / "COMPLETE").read_text())["samples_seen"], {"file": 4, "function": 4})
