@@ -1,0 +1,8 @@
+torch>=2.6,<3
+transformers==5.24.1
+peft==0.22.0
+accelerate>=1.1,<2
+bitsandbytes>=0.46.1,<1 ; sys_platform == "linux"
+tree-sitter==0.25.2
+tree-sitter-php==0.24.1
+requests>=2.32,<3
