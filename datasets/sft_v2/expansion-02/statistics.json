@@ -1,0 +1,45 @@
+{
+  "original_train_pairs": 310,
+  "previously_reviewed": 66,
+  "new_pairs": 244,
+  "original_archives": 230,
+  "original_hash_matches": 488,
+  "original_plugins": 111,
+  "original_cves": 115,
+  "changed_after_version": 129,
+  "initial_context_examples": 436,
+  "initial_context_spans": 772,
+  "all_blind_assessments": 586,
+  "new_train_labels": {
+    "0": 34,
+    "1": 29
+  },
+  "new_plugins": 29,
+  "new_context_examples": 54,
+  "new_context_spans": 125,
+  "new_atomic_facts": 126,
+  "all_training_labels": {
+    "0": 53,
+    "1": 42
+  },
+  "all_training_facts": 191,
+  "all_training_plugins": 50,
+  "pair_outcomes": {
+    "both": 9,
+    "before_only": 20,
+    "after_only": 25,
+    "neither": 190
+  },
+  "gates": {
+    "admitted": 63,
+    "blind_disagreement": 18,
+    "insufficient_author_evidence": 323,
+    "issue_or_evidence_mismatch": 7,
+    "provenance_or_overlap": 75,
+    "publication_disagreement": 2
+  },
+  "dev_inputs_sha256": "1824f58fcf761ea6dd804befc84518b9a57bc5a240640aa1c43550a0e118d9e4",
+  "dev_gold_sha256": "71915a1db971e02a351426422bd2ad7269bed62704261ef5656591ade860b9f8",
+  "holdout_manifest_sha256": "9a59837106ef54eca37ba9baa48a40e7a6731049203e5a15b4732a67e9455e46",
+  "variant_a_index_sha256": "4420a44fdd94fa1bab8d483e6ae453a05197ed3a734561b85fb1c927ff5f0cb8"
+}

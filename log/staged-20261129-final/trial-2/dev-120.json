@@ -1,0 +1,22 @@
+{
+  "file_recall": 0.625,
+  "wisp_changed_file_recall": 0.0703125,
+  "oracle_function_recall": 0.75,
+  "end_to_end_recall": 0.625,
+  "patched_flag_rate": 0.2,
+  "patched_support": 15,
+  "positive_releases": 8,
+  "wisp_releases": 8,
+  "by_confidence": {
+    "HIGH": {
+      "support": 0,
+      "oracle_recall": null,
+      "end_to_end_recall": null
+    },
+    "MEDIUM": {
+      "support": 9,
+      "oracle_recall": 0.6666666666666666,
+      "end_to_end_recall": 0.5555555555555556
+    }
+  }
+}

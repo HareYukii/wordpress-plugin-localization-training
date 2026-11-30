@@ -1,0 +1,118 @@
+{
+  "removed_training": {
+    "id": "cf46df74c08b9e74d9",
+    "slug": "binary-mlm-plan",
+    "symbol": "bmp_admin_payout_list_of_current_user",
+    "pair": 9694,
+    "former_train_line": 23
+  },
+  "added_dev": {
+    "id": "a479703da4b4c4b474",
+    "slug": "mail-mint",
+    "symbol": "Import::get_wp_users_by_learndash_with_limit_offset",
+    "stage1_database": {
+      "source": "variant-a",
+      "split": "dev",
+      "label": 1,
+      "function_sha256": "fba152a0e34b6d91b3f1c352ee305e301820c154ca35e945e1494e27d39a8391"
+    }
+  },
+  "author_facts": [
+    {
+      "fact_id": "F01",
+      "category": "data_flow",
+      "importance": "critical",
+      "required": true,
+      "weight": 0.25,
+      "path": "app/API/Routes/Admin/Contact/ContactImportRoute.php",
+      "source_lines": [
+        328,
+        330,
+        333,
+        334
+      ],
+      "statement": "The route requires contact-management permission and declares the course selection as an array without an integer constraint on each selected value."
+    },
+    {
+      "fact_id": "F02",
+      "category": "data_flow",
+      "importance": "critical",
+      "required": true,
+      "weight": 0.25,
+      "path": "app/API/Actions/Admin/Contact/ContactImportAction.php",
+      "source_lines": [
+        921,
+        922
+      ],
+      "statement": "The action forwards the selected course array to the import lookup."
+    },
+    {
+      "fact_id": "F03",
+      "category": "data_flow",
+      "importance": "critical",
+      "required": true,
+      "weight": 0.25,
+      "path": "app/Utilities/Helper/Import.php",
+      "source_lines": [
+        758,
+        766,
+        768,
+        770
+      ],
+      "statement": "The lookup reads each supplied value and constructs a metadata key without converting the value to a numeric course ID."
+    },
+    {
+      "fact_id": "F04",
+      "category": "data_flow",
+      "importance": "critical",
+      "required": true,
+      "weight": 0.25,
+      "path": "app/Utilities/Helper/Import.php",
+      "source_lines": [
+        775,
+        777,
+        779,
+        784,
+        788
+      ],
+      "statement": "The queries concatenate those keys into a quoted SQL list and execute the resulting statements without binding the individual keys."
+    }
+  ],
+  "blind_review": {
+    "id": "a479703da4b4c4b474",
+    "label": 1,
+    "reason": "The LearnDash import queries embed request-supplied course values directly in quoted SQL. The route specifies the mint_manage_contacts capability and array-level sanitization. The supplied code shows no integer constraint or parameter binding for the individual course values.",
+    "facts": [
+      {
+        "path": "app/API/Routes/Admin/Contact/ContactImportRoute.php",
+        "lines": "326-334",
+        "statement": "The route specifies a mint_manage_contacts permission callback and declares selectedCourses as a required array with rest_sanitize_array. The declaration contains no item schema."
+      },
+      {
+        "path": "app/API/Controllers/Admin/Contact/ContactImportController.php",
+        "lines": "349-352",
+        "statement": "The controller prepares the REST parameters and passes them to the LearnDash action."
+      },
+      {
+        "path": "app/MrmCommon.php",
+        "lines": "81-101",
+        "statement": "Request preparation calls sanitize_params, then merges the POST body, file and JSON parameters and returns them."
+      },
+      {
+        "path": "app/API/Actions/Admin/Contact/ContactImportAction.php",
+        "lines": "921-922",
+        "statement": "The action passes selectedCourses to the helper with a fixed limit of 5 and uses the default offset."
+      },
+      {
+        "path": "app/Utilities/Helper/Import.php",
+        "lines": "755-771",
+        "statement": "The helper extracts the value field from each course and surrounds each value with fixed text. Only an empty list triggers the server-side course lookup."
+      },
+      {
+        "path": "app/Utilities/Helper/Import.php",
+        "lines": "775-788",
+        "statement": "Both the count and the paginated query join the derived keys inside SQL string literals and execute the assembled SQL directly."
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "reason": "confirmed",
+  "trial": "trial-1",
+  "lr": 0.0001,
+  "step": 80,
+  "manifest_sha256": "190eea34701d66366fda22d2de20e58cc7f86c5a8c8e8a8d45f2cec35c679ccd",
+  "adapter": "adapter-80",
+  "adapter_sha256": "aa45a3d316887c9196fe396d42f07cd119890c73b1e349151fc3821d4eb8dc52",
+  "config_sha256": "e141aaf888d8387b893b47719423824476ea730be713d55f3e7cba139b5c1e92",
+  "file_k": 3,
+  "top_k": 5,
+  "threshold": 0.0
+}

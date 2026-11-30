@@ -1,0 +1,31 @@
+{
+  "protocol": 1,
+  "screen_cases": 8,
+  "confirm_cases": 16,
+  "learning_rates": [
+    0.0001,
+    5e-05
+  ],
+  "base": {
+    "model": "/workspace/wp-review/base-27b",
+    "revision": null
+  },
+  "data_sha256": "529b7d6a17f848bbcf35935f3e0e181405353a3fcdd50c45354fc2d357261231",
+  "holdout_sha256": "9a59837106ef54eca37ba9baa48a40e7a6731049203e5a15b4732a67e9455e46",
+  "settings": {
+    "device": "cuda",
+    "seed": 42,
+    "file_share": 0.5,
+    "max_steps": 120,
+    "eval_steps": 40,
+    "patience": 3,
+    "accumulation": 8,
+    "max_length": 2048,
+    "max_windows": 3,
+    "file_k": 3,
+    "top_k": 5,
+    "threshold": 0.0,
+    "max_file_drop": 0.03,
+    "max_flag_rise": 0.03
+  }
+}

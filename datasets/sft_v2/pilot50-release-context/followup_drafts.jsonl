@@ -1,0 +1,4 @@
+{"pair": 9, "status": "hold", "reason": "The message can originate in an external service and the UI uses the core notices API; final HTML treatment is not established."}
+{"pair": 29, "status": "candidate", "reason": "A stored report name is passed by a generated callback to the default report. The selected rendering function emits the matching name as heading HTML without text encoding. The observation is scoped to the stored-name output."}
+{"pair": 31, "status": "candidate", "reason": "The settings form stores the description as submitted text; the getter decodes entities and the selected shortcode prints it into HTML without output encoding. The observation is scoped to stored display text."}
+{"pair": 41, "status": "hold", "reason": "The shown registration caller checks request intent before dispatch; the writer checks capability. The local JavaScript encoding concern does not validate attribution to the recorded request-forgery issue."}

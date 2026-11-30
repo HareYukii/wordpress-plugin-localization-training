@@ -1,0 +1,44 @@
+{"pair": 1, "mode": "screened_out", "candidate": null, "rationale": "Configuration mutation in advisory differs from query builder."}
+{"pair": 2, "mode": "screened_out", "candidate": null, "rationale": "Static seed SQL, no supported variable data boundary."}
+{"pair": 3, "mode": "screened_out", "candidate": null, "rationale": "Escaped redirect path, no stored data flow."}
+{"pair": 4, "mode": "screened_out", "candidate": null, "rationale": "Rendered form differs from the reported upload operation."}
+{"pair": 5, "mode": "screened_out", "candidate": null, "rationale": "Category identifiers are already converted and bound."}
+{"pair": 6, "mode": "enriched", "candidate": null, "rationale": "The displayed link uses a fixed admin URL. The added report handler limits its view dispatch to registered keys and does not show an unsafe output."}
+{"pair": 7, "mode": "screened_out", "candidate": null, "rationale": "Map display differs from the reported upload operation."}
+{"pair": 8, "mode": "screened_out", "candidate": null, "rationale": "Fixed table operation differs from the claimed variable SQL expression."}
+{"pair": 9, "mode": "screened_out", "candidate": null, "rationale": "Async check on selected post; a stored writer and rendering site are both unverified."}
+{"pair": 10, "mode": "screened_out", "candidate": null, "rationale": "Numeric poll lookups; earlier independent finding addresses permissions."}
+{"pair": 11, "mode": "no_matching_context", "candidate": null, "rationale": "The release contains filter applications but no matching registration that would supply stored field markup."}
+{"pair": 12, "mode": "enriched", "candidate": null, "rationale": "The added caller supplies records from a configured service. The shape of individual identifiers and control over their values are not established."}
+{"pair": 13, "mode": "baseline_recheck", "candidate": ["output_escaping", "output_encoding_missing", "Request-derived form identifiers are appended to the iframe URL, which is emitted into the quoted src attribute without output encoding."], "rationale": "The original function already contains the request-to-HTML assignment and output. Prior draft missed this evidence. Evaluate as a baseline correction."}
+{"pair": 14, "mode": "screened_out", "candidate": null, "rationale": "Review IDs are cast and bound; permissions are a different issue."}
+{"pair": 15, "mode": "screened_out", "candidate": null, "rationale": "Post duplication does not establish a stored markup writer and rendering site."}
+{"pair": 16, "mode": "screened_out", "candidate": null, "rationale": "Fixed SQL read; earlier output finding concerns a different issue type."}
+{"pair": 17, "mode": "screened_out", "candidate": null, "rationale": "Extension-registered tabs lack a demonstrated contributor-controlled stored field."}
+{"pair": 18, "mode": "enriched", "candidate": null, "rationale": "Date fields are integers, post types come from the registered set, and the SQL-mode metadata helper escapes the setting; the specified query issue is not established."}
+{"pair": 19, "mode": "enriched", "candidate": null, "rationale": "Subscriber fields go into a structured service request. The shown helper returns a status or message, and browser interpretation remains unverified."}
+{"pair": 20, "mode": "enriched", "candidate": null, "rationale": "The helper returns the IDs of WordPress page objects. No caller-controlled SQL fragment is shown."}
+{"pair": 21, "mode": "screened_out", "candidate": null, "rationale": "Purchase login does not show the reported reflected value or output location."}
+{"pair": 23, "mode": "screened_out", "candidate": null, "rationale": "Option state change differs from the recorded reflected output."}
+{"pair": 24, "mode": "enriched", "candidate": null, "rationale": "Both direct calls found in the release omit the argument, so the hypothesized nondefault value is not established."}
+{"pair": 25, "mode": "enriched", "candidate": null, "rationale": "The helper forms a URL from the local admin URL and fixed arguments. The stored markup source is absent."}
+{"pair": 26, "mode": "enriched", "candidate": ["data_flow", "sql_structure_unconstrained", "The function passes a shortcode category to the course lookup, where the category-only branch concatenates it into the executed SQL list without binding or integer conversion."], "rationale": "The reviewed function passes a shortcode category to the course lookup. In its category-only branch the helper inserts that value into the executed SQL as query text."}
+{"pair": 28, "mode": "enriched", "candidate": null, "rationale": "Direct calls to the selected model method pass a single value that it integer-converts. A similarly named helper is a separate symbol."}
+{"pair": 29, "mode": "enriched", "candidate": null, "rationale": "The caller checks that the report name is a key of a stored configuration. Neither who can introduce markup into that key nor its write-time constraints are shown."}
+{"pair": 30, "mode": "screened_out", "candidate": null, "rationale": "Rendering helper change lacks a variable SQL path in the selected function."}
+{"pair": 31, "mode": "enriched", "candidate": null, "rationale": "The getter decodes stored display text; the settings request boundary needed for the recorded CSRF-related stored issue is not established."}
+{"pair": 33, "mode": "screened_out", "candidate": null, "rationale": "Request metadata processing lacks the recorded settings-write and stored-output relationship."}
+{"pair": 35, "mode": "screened_out", "candidate": null, "rationale": "Escaping is visible at both uses of the queried topic."}
+{"pair": 36, "mode": "screened_out", "candidate": null, "rationale": "Transaction code uses a placeholder."}
+{"pair": 38, "mode": "screened_out", "candidate": null, "rationale": "Database ticket identifiers and a role gate do not substantiate the reported subscriber SQL path."}
+{"pair": 39, "mode": "screened_out", "candidate": null, "rationale": "Plugin activation differs from the recorded reflected HTML issue."}
+{"pair": 40, "mode": "screened_out", "candidate": null, "rationale": "Both shown callers use fixed integer filter values."}
+{"pair": 41, "mode": "enriched", "candidate": null, "rationale": "The helper returns stored titles along with numeric fields. The recorded CSRF-related write path for these titles remains unverified."}
+{"pair": 42, "mode": "screened_out", "candidate": null, "rationale": "The advisory identifies a separate API operation."}
+{"pair": 43, "mode": "screened_out", "candidate": null, "rationale": "JSON producer lacks both an established stored-input origin and a matching rendering site."}
+{"pair": 44, "mode": "screened_out", "candidate": null, "rationale": "Query uses only site prefix, fixed sort and fixed limit."}
+{"pair": 45, "mode": "screened_out", "candidate": null, "rationale": "Deleting a button does not establish the stored markup and rendering site."}
+{"pair": 46, "mode": "enriched", "candidate": null, "rationale": "The caller selects one of two fixed order keywords. The other call uses the default direction."}
+{"pair": 47, "mode": "screened_out", "candidate": null, "rationale": "External content and an unverified state-changing path would need separate evidence."}
+{"pair": 49, "mode": "enriched", "candidate": null, "rationale": "Both included views encode the URI when constructing the link. No stored content source for the reported issue is established."}
+{"pair": 50, "mode": "screened_out", "candidate": null, "rationale": "Query already constrains limit and escapes values within quoted lists."}

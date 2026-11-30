@@ -1,0 +1,27 @@
+{
+  "step": 80,
+  "adapter": "adapter-80",
+  "scores": {
+    "file_recall": 0.625,
+    "wisp_changed_file_recall": 0.14322916666666666,
+    "oracle_function_recall": 0.8125,
+    "end_to_end_recall": 0.625,
+    "patched_flag_rate": 0.13333333333333333,
+    "patched_support": 15,
+    "positive_releases": 8,
+    "wisp_releases": 8,
+    "by_confidence": {
+      "HIGH": {
+        "support": 0,
+        "oracle_recall": null,
+        "end_to_end_recall": null
+      },
+      "MEDIUM": {
+        "support": 9,
+        "oracle_recall": 0.7777777777777778,
+        "end_to_end_recall": 0.5555555555555556
+      }
+    }
+  },
+  "meets_dev_limits": true
+}

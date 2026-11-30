@@ -1,0 +1,11 @@
+{
+  "dataset_id": "wordpress-plugin-localization-holdout-v1",
+  "cases": 52,
+  "top_k": 5,
+  "known_locations": 96,
+  "matched_locations": 27,
+  "macro_location_recall_at_k": 0.39194139194139194,
+  "micro_location_recall_at_k": 0.28125,
+  "case_hit_rate_at_k": 0.46153846153846156,
+  "macro_file_recall_within_top_k_locations": 0.5721153846153846
+}

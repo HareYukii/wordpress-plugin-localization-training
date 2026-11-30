@@ -1,0 +1,137 @@
+{
+  "task": "wp-static-review-v1",
+  "mode": "train",
+  "base": {
+    "model": "/workspace/wp-review/base-27b",
+    "revision": null
+  },
+  "device": "cuda",
+  "tasks": "joint",
+  "base_precision": "nf4",
+  "lora_rank": 16,
+  "trainable_parameters": 6029312,
+  "file_share": 0.5,
+  "max_length": 2048,
+  "max_windows": 3,
+  "data_sha256": "529b7d6a17f848bbcf35935f3e0e181405353a3fcdd50c45354fc2d357261231",
+  "data_metadata": {
+    "schema": "wp-static-review-v1",
+    "holdout": "9a59837106ef54eca37ba9baa48a40e7a6731049203e5a15b4732a67e9455e46",
+    "seed": 42,
+    "dev_fraction": 0.15,
+    "variant_a": "34883f88131cfc0a0709750933920b03bf03318a",
+    "wisp_catalog_sha256": "62b9126ae795668295cacd55d6dd44b05fbb3384e56069faedf8a61410f7fedc",
+    "counts": [
+      {
+        "split": "dev",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "HIGH",
+        "count": 3
+      },
+      {
+        "split": "dev",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "LOW",
+        "count": 322
+      },
+      {
+        "split": "dev",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "MEDIUM",
+        "count": 60
+      },
+      {
+        "split": "dev",
+        "source": "variant-a",
+        "label": 1,
+        "grade": "MEDIUM",
+        "count": 149
+      },
+      {
+        "split": "dev",
+        "source": "wisp",
+        "label": 0,
+        "grade": "",
+        "count": 29355
+      },
+      {
+        "split": "dev",
+        "source": "wisp",
+        "label": 1,
+        "grade": "",
+        "count": 3089
+      },
+      {
+        "split": "train",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "HIGH",
+        "count": 3
+      },
+      {
+        "split": "train",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "LOW",
+        "count": 2325
+      },
+      {
+        "split": "train",
+        "source": "variant-a",
+        "label": 0,
+        "grade": "MEDIUM",
+        "count": 355
+      },
+      {
+        "split": "train",
+        "source": "variant-a",
+        "label": 1,
+        "grade": "MEDIUM",
+        "count": 981
+      },
+      {
+        "split": "train",
+        "source": "wisp",
+        "label": 0,
+        "grade": "",
+        "count": 211762
+      },
+      {
+        "split": "train",
+        "source": "wisp",
+        "label": 1,
+        "grade": "",
+        "count": 16984
+      }
+    ],
+    "skips": {
+      "wisp_inconsistent_archive_row": 39,
+      "ignored_label_LOW": 9239,
+      "annotations_missing_or_filtered": 670,
+      "excluded_files_by_content": 99466,
+      "excluded_releases": 178,
+      "ignored_label_fp": 26,
+      "ignored_label_noisy": 19,
+      "ignored_label_unclear": 7,
+      "no_changed_input": 1
+    }
+  },
+  "evaluation": {
+    "seed": 42,
+    "dev_cases": 8,
+    "file_k": 3,
+    "top_k": 5,
+    "threshold": 0.0
+  },
+  "max_steps": 120,
+  "accumulation": 8,
+  "lr": 0.0001,
+  "eval_steps": 40,
+  "patience": 3,
+  "max_file_drop": 0.03,
+  "max_flag_rise": 0.03,
+  "file_reference_recall": null
+}
