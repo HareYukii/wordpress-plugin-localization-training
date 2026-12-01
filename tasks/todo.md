@@ -8,5 +8,5 @@
 - [x] 1차 어댑터의 새 근거 응답과 기존 방식의 판단 각 15건 기록
 - [x] 원본 1차 어댑터에서 1e-4와 5e-4로 각각 4 epoch 본학습, 2·3·4 epoch 후보 보관
 - [x] 기준선과 여섯 후보의 개발 응답 105건 채점 완료, 사전 기준에 따라 `lr-5e-4/epoch-2` 선정
-- [x] 가중치·재현 설정·점수·GPU 사용량 맥북 백업, [선정 근거 보관](../log/sft-v2-20261201-analysis/analysis.md)
-- [x] 선정 어댑터를 1차와 동일한 dev16에서 평가하고 [파일·함수 재현율과 패치 후 오경고율 비교 결과](../log/sft-v2-20261201-analysis/analysis.md) 보관
+- [x] 가중치·재현 설정·점수·GPU 사용량 맥북 백업, [선정 근거 보관](../results/stage2/sft-v2-20261201-analysis/analysis.md)
+- [x] 선정 어댑터를 1차와 동일한 dev16에서 평가하고 [파일·함수 재현율과 패치 후 오경고율 비교 결과](../results/stage2/sft-v2-20261201-analysis/analysis.md) 보관

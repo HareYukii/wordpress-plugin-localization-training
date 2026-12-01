@@ -20,7 +20,7 @@ python -m unittest discover -v
 
 1. WISP 배포본에서 `WISP-1108-CVE-Dataset.csv`와 `plugins.zip`을 같은 디렉터리에 놓는다. 이미 압축을 풀었다면 같은 위치의 `plugins/`도 읽는다. WISP에서 읽는 자료는 개발용 1,108행 카탈로그다. 카탈로그의 플러그인 식별자·버전이 원본 ZIP 경로와 어긋나는 39행을 제외한다. [WISP-1108 원본 파일](https://zenodo.org/records/21627535)
 2. `wordpress-cve-benchmark` v2.1.0의 Variant A 인덱스, 수동 검토표, 해당 릴리스 ZIP을 준비한다. ZIP 캐시가 비어 있다면 아래의 원저자 로더를 먼저 실행한다. 로더는 WordPress 공식 배포처에서 버전별 ZIP을 받는다. [고정된 원본 저장소](https://github.com/Aisultan05/wordpress-cve-benchmark/tree/34883f88131cfc0a0709750933920b03bf03318a)
-3. 최종 평가 저장소는 이 프로젝트의 `wordpress-plugin-localization-holdout/`에 둔다. 다른 곳에 복제했다면 준비·예측·채점 명령에 `--holdout-dir`를 전달한다. 프로젝트가 사용하는 버전은 `v1.0.0`이다. [최종 세트 사용법](wordpress-plugin-localization-holdout/README.md)
+3. 최종 평가 저장소는 이 프로젝트의 `wordpress-plugin-localization-holdout/`에 둔다. 다른 곳에 복제했다면 준비·예측·채점 명령에 `--holdout-dir`를 전달한다. 프로젝트가 사용하는 버전은 `v1.0.0`이다. [최종 세트 사용법](../wordpress-plugin-localization-holdout/README.md)
 
 아래 예시의 데이터 경로는 실제 저장 위치에 맞춰 바꾼다.
 
@@ -122,4 +122,4 @@ python train.py --mode predict --run-dir "$REVIEW_DIR/joint" \
 python train.py --mode final-eval --predictions "$REVIEW_DIR/predictions.jsonl" --top-k 5
 ```
 
-최종 주 지표 `macro_location_recall_at_k`는 플러그인 버전마다 알려진 정답 위치를 몇 개 찾았는지 계산해 평균한다. 이 세트에는 사람이 확인한 양성 위치 96개가 있다. 목록 밖의 위치에는 판정이 없어 전체 플러그인에 대한 정밀도나 오탐률은 이 점수로 추정할 수 없다. [채점 방식과 데이터 구성](wordpress-plugin-localization-holdout/README.md)
+최종 주 지표 `macro_location_recall_at_k`는 플러그인 버전마다 알려진 정답 위치를 몇 개 찾았는지 계산해 평균한다. 이 세트에는 사람이 확인한 양성 위치 96개가 있다. 목록 밖의 위치에는 판정이 없어 전체 플러그인에 대한 정밀도나 오탐률은 이 점수로 추정할 수 없다. [채점 방식과 데이터 구성](../wordpress-plugin-localization-holdout/README.md)
