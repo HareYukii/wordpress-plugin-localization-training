@@ -70,6 +70,16 @@ def runpod_action(pod_id, *, stop=False):
         time.sleep(2 ** attempt)
 
 
+def current_stoppable_pod(parser):
+    pod_id = os.environ.get("RUNPOD_POD_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", pod_id) or not os.environ.get("RUNPOD_API_KEY"):
+        parser.error("Automatic stop requires RUNPOD_POD_ID and RUNPOD_API_KEY inside the Pod")
+    pod = runpod_action(pod_id)
+    if pod.get("id") != pod_id or "stop" not in pod.get("actions", []):
+        raise RuntimeError("Runpod does not offer stop for this Pod")
+    return pod_id
+
+
 def resolve_base(name, revision):
     directory = Path(name)
     if directory.is_dir():
@@ -408,12 +418,7 @@ def main():
         if not args.stop_pod_on_complete:
             runner(args)
             return
-        pod_id = os.environ.get("RUNPOD_POD_ID", "")
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", pod_id) or not os.environ.get("RUNPOD_API_KEY"):
-            p.error("Automatic stop requires RUNPOD_POD_ID and RUNPOD_API_KEY inside the Pod")
-        pod = runpod_action(pod_id)
-        if pod.get("id") != pod_id or "stop" not in pod.get("actions", []):
-            raise RuntimeError("Runpod does not offer stop for this Pod")
+        pod_id = current_stoppable_pod(p)
         run = runner(args)
         completion = json.loads((run / "COMPLETE").read_text())
         receipt = dict(event="training_complete", pod_id=pod_id, run_dir=str(run.resolve()),

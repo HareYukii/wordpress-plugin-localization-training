@@ -6,9 +6,10 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import train
+import train_v2
 
 
 class PodCompletionTests(unittest.TestCase):
@@ -58,3 +59,45 @@ class PodCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "save failed"):
                 train.main()
             call.assert_called_once_with("pod123")
+
+
+class SftPodCompletionTests(unittest.TestCase):
+    def setUp(self):
+        self.run = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, RUNPOD_POD_ID="pod123", RUNPOD_API_KEY="fake", OPENAI_API_KEY="fake"))
+        self.events = Mock()
+        pod = self.enterContext(patch("train.runpod_action", return_value={"id": "pod123", "actions": ["stop"]}))
+        experiment = self.enterContext(patch("train_v2.experiment"))
+        stop = self.enterContext(patch("train_v2.runpod_action"))
+        self.events.attach_mock(pod, "preflight")
+        self.events.attach_mock(experiment, "experiment")
+        self.events.attach_mock(stop, "stop")
+
+    def invoke(self, *options):
+        with patch.object(sys, "argv", ["train_v2.py", "--run-dir", self.run, *options]), redirect_stdout(io.StringIO()):
+            train_v2.main()
+
+    def test_stops_current_pod_after_run_and_train_return(self):
+        for options in ([], ["--mode", "train"]):
+            with self.subTest(options=options):
+                self.events.reset_mock()
+                self.invoke(*options, "--stop-pod-on-complete")
+                self.assertEqual([entry[0] for entry in self.events.mock_calls], ["preflight", "experiment", "stop"])
+                self.events.preflight.assert_called_once_with("pod123")
+                self.events.stop.assert_called_once_with("pod123", stop=True)
+
+    def test_failure_leaves_pod_running(self):
+        self.events.experiment.side_effect = RuntimeError("incomplete")
+        with self.assertRaisesRegex(RuntimeError, "incomplete"):
+            self.invoke("--stop-pod-on-complete")
+        self.events.stop.assert_not_called()
+
+    def test_wrong_pod_aborts_before_training(self):
+        self.events.preflight.return_value = {"id": "other", "actions": ["stop"]}
+        with self.assertRaisesRegex(RuntimeError, "this Pod"):
+            self.invoke("--stop-pod-on-complete")
+        self.assertEqual(self.events.mock_calls, [call.preflight("pod123")])
+
+    def test_omitted_flag_skips_runpod(self):
+        self.invoke()
+        self.assertEqual([entry[0] for entry in self.events.mock_calls], ["experiment"])
