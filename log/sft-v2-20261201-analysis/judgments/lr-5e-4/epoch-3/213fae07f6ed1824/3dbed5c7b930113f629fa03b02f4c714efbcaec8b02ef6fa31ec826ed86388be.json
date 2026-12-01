@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_0559ecf41d85646c016b0dca129bcc87d2bcefb35c9daf6fa4",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1395,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 466,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1861
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The listing strips tags from the post title before escaping it.",
+        "answer_quote": "after tag stripping",
+        "verdict": "supported",
+        "reason": "The result of wp_strip_all_tags(get_the_title($post_id)) is passed to esc_html.",
+        "code_location": "easy-contact-form.php:312"
+      },
+      {
+        "claim": "The title is escaped for display as HTML text.",
+        "answer_quote": "the title is HTML-text encoded",
+        "verdict": "supported",
+        "reason": "The listing outputs the result of esc_html between the strong tags.",
+        "code_location": "easy-contact-form.php:312"
+      },
+      {
+        "claim": "The shortcode column escapes the post identifier for a quoted attribute.",
+        "answer_quote": "The shortcode escapes the post identifier for a quoted attribute.",
+        "verdict": "supported",
+        "reason": "The input's double-quoted value contains the shortcode with esc_attr applied to $post_id.",
+        "code_location": "easy-contact-form.php:324"
+      },
+      {
+        "claim": "The editor link URLs are URL-encoded.",
+        "answer_quote": "The editor links are URL-encoded.",
+        "verdict": "contradicted",
+        "reason": "The edit, duplicate, and delete hrefs use esc_url for safe URL output in HTML, not percent-encoding of the URLs. The preview action has no href.",
+        "code_location": "easy-contact-form.php:330-333"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the title is HTML-text encoded after tag stripping",
+        "verdict": "covered",
+        "reason": "The answer identifies the title's HTML text context and escaping."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The shortcode escapes the post identifier for a quoted attribute.",
+        "verdict": "covered",
+        "reason": "The answer identifies the identifier and its quoted attribute context in the shortcode column."
+      }
+    ]
+  }
+}

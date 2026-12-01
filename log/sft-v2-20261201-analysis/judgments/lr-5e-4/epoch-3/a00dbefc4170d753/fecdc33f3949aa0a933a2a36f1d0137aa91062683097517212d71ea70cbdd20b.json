@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_066f74e144cef971016b0dc9c2fce087d2bae086a8365f929d",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1599,
+    "input_tokens_details": {
+      "cache_write_tokens": 1178,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1178
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 482,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2081
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The redirect attribute is trimmed when present.",
+        "answer_quote": "the redirect is trimmed",
+        "verdict": "supported",
+        "reason": "Line 39 calls trim on the attribute if it is set; otherwise it uses an empty string.",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:39"
+      },
+      {
+        "claim": "The redirect is passed through the redirect URL check.",
+        "answer_quote": "passed through the redirect URL check",
+        "verdict": "supported",
+        "reason": "The return value of check_is_valid_redirect_url replaces the initial redirect value.",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:40"
+      },
+      {
+        "claim": "When the login template is requested, its redirect argument is the URL processed by esc_url_raw.",
+        "answer_quote": "The login template receives the raw URL after URL escaping.",
+        "verdict": "supported",
+        "reason": "The form-login.php template call sets its redirect argument to esc_url_raw( $redirect_url ).",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62–68"
+      },
+      {
+        "claim": "The redirect is encoded for its final output context.",
+        "answer_quote": "output_encoded",
+        "verdict": "unverified",
+        "reason": "esc_url_raw sanitizes the template argument, but the template code that renders it is not shown.",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62–71"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the user_registration_logged_in_message filter at line 80."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer discusses the redirect, not the wp_kses_post restriction applied to the filtered message before it is echoed at line 80."
+      }
+    ]
+  }
+}

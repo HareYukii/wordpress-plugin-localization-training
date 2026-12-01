@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_031f6f22ba669ea3016b0db99c7ac887d2b6c8554cfc4888cd",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1958,
+    "input_tokens_details": {
+      "cache_write_tokens": 1537,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1537
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 377,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2335
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The error notice outputs a query-string value when it is present.",
+        "answer_quote": "In the error notice, the plugin outputs the query string value",
+        "verdict": "supported",
+        "reason": "The error branch checks whether `$_GET['wd_fb_og_error']` is set and echoes it if so.",
+        "code_location": "lines 317–324"
+      },
+      {
+        "claim": "A line break precedes the value.",
+        "answer_quote": "after a line break",
+        "verdict": "supported",
+        "reason": "The echo expression prefixes the value with `<br/>`.",
+        "code_location": "line 324"
+      },
+      {
+        "claim": "The value is output without encoding.",
+        "answer_quote": "without encoding it",
+        "verdict": "supported",
+        "reason": "The expression concatenates the query parameter directly into the HTML without escaping it.",
+        "code_location": "line 324"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "In the error notice, the plugin outputs the query string value",
+        "verdict": "covered",
+        "reason": "The answer identifies the query string as the source of the error-notice value."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "outputs the query string value after a line break without encoding it",
+        "verdict": "covered",
+        "reason": "The answer describes the encoding omission in the displayed notice text after a line break, conveying the HTML text context without naming the paragraph tag."
+      }
+    ]
+  }
+}

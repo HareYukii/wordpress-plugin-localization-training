@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0439e367d9175335016b0dcd3328ac87d2b9f2700b3ff8facc",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1971,
+    "input_tokens_details": {
+      "cache_write_tokens": 1550,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1550
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 336,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2307
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The error notice displays supplied error text after a line break when that text is present.",
+        "answer_quote": "the error notice includes the supplied error text after a line break",
+        "verdict": "supported",
+        "reason": "In the error branch, the isset check guards an echo that prefixes the supplied value with '<br/>'.",
+        "code_location": "admin/class-webdados-fb-open-graph-admin.php:317-325"
+      },
+      {
+        "claim": "The supplied error text is not HTML-encoded before output.",
+        "answer_quote": "without HTML text encoding",
+        "verdict": "supported",
+        "reason": "The echo concatenates the query value directly, without an escaping call.",
+        "code_location": "admin/class-webdados-fb-open-graph-admin.php:324"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "supplied error text",
+        "verdict": "missing",
+        "reason": "The answer describes the text as supplied but does not identify query parameters as its source."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the error notice includes the supplied error text after a line break without HTML text encoding",
+        "verdict": "covered",
+        "reason": "The answer describes the message being rendered as unencoded notice text after a line break, which is the output inside the paragraph."
+      }
+    ]
+  }
+}

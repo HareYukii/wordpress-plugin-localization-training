@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0073e0622180dc48016b0dc6f3c3ec87d2b179fe9854154d85",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1702,
+    "input_tokens_details": {
+      "cache_write_tokens": 1281,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1281
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 322,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2024
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The commission query uses a separate placeholder for each period date.",
+        "answer_quote": "the commission query passes the period dates and limit through separate placeholders",
+        "verdict": "supported",
+        "reason": "The two %s placeholders correspond to the start and end date arguments in order.",
+        "code_location": "classes/includes/class-wcv-reports.php:506,516,521–522"
+      },
+      {
+        "claim": "The commission query uses a separate integer placeholder for the limit.",
+        "answer_quote": "The limit is bound as an integer.",
+        "verdict": "supported",
+        "reason": "LIMIT %d corresponds to $limit in the prepare call, before get_results executes the query.",
+        "code_location": "classes/includes/class-wcv-reports.php:506,520,523–525"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "passes the period dates and limit through separate placeholders",
+        "verdict": "missing",
+        "reason": "The answer identifies the date placeholders but does not say they are string placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The limit is bound as an integer.",
+        "verdict": "covered",
+        "reason": "In the context of preparing the commission query, this conveys integer binding before execution."
+      }
+    ]
+  }
+}

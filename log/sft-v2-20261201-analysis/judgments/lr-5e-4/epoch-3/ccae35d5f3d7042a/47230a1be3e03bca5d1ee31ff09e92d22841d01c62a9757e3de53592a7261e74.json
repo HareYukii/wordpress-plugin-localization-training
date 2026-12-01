@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0145f631a3c32cc5016b0dc9a61be487d2997f74b583aab493",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1056,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 399,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1455
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The helper splits the list into individual elements.",
+        "answer_quote": "each split numeric element",
+        "verdict": "supported",
+        "reason": "It replaces semicolons with commas and splits the string on commas.",
+        "code_location": "core/wpbm-functions.php:1098-1100"
+      },
+      {
+        "claim": "Each split element is passed separately to prepare for integer formatting.",
+        "answer_quote": "passed as a separate integer argument to prepare",
+        "verdict": "supported",
+        "reason": "Each iteration passes one element to prepare with the %d placeholder. The integer constraint is on the formatting, not the incoming PHP type.",
+        "code_location": "core/wpbm-functions.php:1103-1105"
+      },
+      {
+        "claim": "The list-processing path returns the prepared values joined by commas.",
+        "answer_quote": "returns the prepared values joined with commas",
+        "verdict": "supported",
+        "reason": "The helper collects the results of prepare, joins them with a comma separator, and returns the joined string.",
+        "code_location": "core/wpbm-functions.php:1104-1107"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "each split numeric element",
+        "verdict": "covered",
+        "reason": "The answer identifies the individual elements produced by splitting the list."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "passed as a separate integer argument to prepare. The function returns the prepared values joined with commas.",
+        "verdict": "covered",
+        "reason": "The answer conveys per-entry integer formatting followed by joining the prepared results."
+      }
+    ]
+  }
+}

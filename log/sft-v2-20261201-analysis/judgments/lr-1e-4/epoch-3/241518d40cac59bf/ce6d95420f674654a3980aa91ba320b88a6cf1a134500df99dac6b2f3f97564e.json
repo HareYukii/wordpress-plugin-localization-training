@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0d14fd0b4dac5c5a016b0dbc3ec5d887d29cbf492203057933",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1335,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 386,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1721
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The bulk-delete loop converts selected question IDs to integers.",
+        "answer_quote": "maps the selected question IDs to integers",
+        "verdict": "supported",
+        "reason": "The loop iterates over the result of applying absint to each submitted ID.",
+        "code_location": "includes/class-rsvp-helper.php:814"
+      },
+      {
+        "claim": "Only positive converted IDs reach deletion.",
+        "answer_quote": "requires each value to be positive",
+        "verdict": "supported",
+        "reason": "The condition $q > 0 guards both DELETE statements.",
+        "code_location": "includes/class-rsvp-helper.php:815-818"
+      },
+      {
+        "claim": "The integer ID is supplied as a delete-query parameter.",
+        "answer_quote": "binds the integer to the delete query",
+        "verdict": "supported",
+        "reason": "The code passes absint($q) to $wpdb->prepare for a %d placeholder.",
+        "code_location": "includes/class-rsvp-helper.php:816-817"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "maps the selected question IDs to integers, requires each value to be positive",
+        "verdict": "covered",
+        "reason": "The answer describes both conversion and the positivity check on the converted values."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "binds the integer to the delete query",
+        "verdict": "missing",
+        "reason": "The answer cites both lines but describes only one query; it does not say that each deletion predicate uses an integer placeholder."
+      }
+    ]
+  }
+}

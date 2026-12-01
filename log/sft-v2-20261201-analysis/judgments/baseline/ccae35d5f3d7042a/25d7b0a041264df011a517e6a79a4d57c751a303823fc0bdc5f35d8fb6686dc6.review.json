@@ -1,0 +1,65 @@
+{
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The helper calls prepare with %d for each entry in the input string's list.",
+        "answer_quote": "uses `$wpdb->prepare( \\\"%d\\\", $check_element )` to sanitize each element of the input string",
+        "verdict": "supported",
+        "reason": "The loop passes each entry produced by explode to the indicated call.",
+        "code_location": "1100–1105"
+      },
+      {
+        "claim": "The %d placeholder formats the entry as an integer.",
+        "answer_quote": "casts the input to an integer",
+        "verdict": "supported",
+        "reason": "The format requested for each entry is decimal integer format.",
+        "code_location": "1104"
+      },
+      {
+        "claim": "Integer conversion amounts to stripping non-numeric characters from the entry.",
+        "answer_quote": "effectively stripping non-numeric characters",
+        "verdict": "contradicted",
+        "reason": "Integer formatting converts a value; it does not filter the original string to retain its digits.",
+        "code_location": "1104"
+      },
+      {
+        "claim": "An entry cannot introduce SQL syntax through its integer-formatted value.",
+        "answer_quote": "preventing SQL injection for this specific value",
+        "verdict": "supported",
+        "reason": "For the entry under discussion, the helper appends the decimal integer representation rather than the raw text.",
+        "code_location": "1103–1106"
+      },
+      {
+        "claim": "Array elements are all processed recursively by the same routine.",
+        "answer_quote": "all elements are processed through the same sanitization routine",
+        "verdict": "supported",
+        "reason": "The array branch calls the helper on every value and stores the result at the same key.",
+        "code_location": "1088–1092"
+      },
+      {
+        "claim": "The helper returns a sanitized string even when handling arrays.",
+        "answer_quote": "recursively handles arrays and returns the sanitized string",
+        "verdict": "contradicted",
+        "reason": "The array branch returns the updated array, not the string returned by the list-processing branch.",
+        "code_location": "1092, 1106–1107"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "each element of the input string",
+        "verdict": "covered",
+        "reason": "The answer describes the string as processed entry by entry, conveying separation into individual values without naming the delimiter."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "casts the input to an integer",
+        "verdict": "missing",
+        "reason": "The answer identifies per-entry integer formatting but does not say the formatted entries are joined afterward."
+      }
+    ]
+  },
+  "review_note": "Matched JSON-escaped double quotes against the raw candidate answer. Atomic verdicts and label preserved.",
+  "quotes_corrected": 1
+}

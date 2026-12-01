@@ -1,0 +1,46 @@
+{
+  "response_id": "resp_09204a2bb16d2885016b0dbc55f58887d28f543c4b707e649d",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1598,
+    "input_tokens_details": {
+      "cache_write_tokens": 1177,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1177
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 243,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1841
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The LIMIT and OFFSET values are appended to the SQL without placeholders.",
+        "answer_quote": "the pagination values are concatenated into the SQL string without placeholders",
+        "verdict": "supported",
+        "reason": "In the non-count branch, line 131 interpolates $per_page into LIMIT, and line 132 concatenates the computed offset. Neither uses a placeholder.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:122,131–132"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention that get_request returns the unslashed request value when present."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer discusses pagination, not the use of escaped request values as ORDER BY syntax without a fixed set of sort choices."
+      }
+    ]
+  }
+}

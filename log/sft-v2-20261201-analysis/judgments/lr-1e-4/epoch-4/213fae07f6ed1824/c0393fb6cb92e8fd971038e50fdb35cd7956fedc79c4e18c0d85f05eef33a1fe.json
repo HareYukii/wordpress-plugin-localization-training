@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_05c0b1bc1e7b1c02016b0dbfbac1a487d2969b449026865c47",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1374,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 310,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1684
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The title column strips tags from the post title before display.",
+        "answer_quote": "the title is stripped of tags",
+        "verdict": "supported",
+        "reason": "The title branch passes get_the_title( $post_id ) to wp_strip_all_tags().",
+        "code_location": "easy-contact-form.php:310–312"
+      },
+      {
+        "claim": "The title column HTML-escapes the stripped title before displaying it as text.",
+        "answer_quote": "HTML-escaped before being placed in the list",
+        "verdict": "supported",
+        "reason": "esc_html() wraps the stripped title, and the result is echoed between <strong> tags.",
+        "code_location": "easy-contact-form.php:312"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the title is stripped of tags and HTML-escaped before being placed in the list",
+        "verdict": "covered",
+        "reason": "The answer identifies HTML escaping of the displayed title."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention esc_attr( $post_id ) inside the shortcode input’s quoted value on line 324."
+      }
+    ]
+  }
+}

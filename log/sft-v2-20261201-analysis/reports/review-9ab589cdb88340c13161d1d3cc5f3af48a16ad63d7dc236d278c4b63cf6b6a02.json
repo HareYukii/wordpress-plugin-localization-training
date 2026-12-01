@@ -1,0 +1,1591 @@
+{
+  "241518d40cac59bf": {
+    "code_context": "File: includes/class-rsvp-helper.php\nFunction: RSVP_Helper::bulk_delete_questions\n\n792 public function bulk_delete_questions() {\n793 \n794 \t\tif ( ! current_user_can( 'manage_options' ) ) {\n795 \t\t\twp_die( __( 'You do not have sufficient permissions to access this page.', 'rsvp' ) );\n796 \t\t}\n797 \n798 \t\tif ( isset( $_GET['rsvp-bulk-action'] ) && -1 != $_GET['rsvp-bulk-action'] ) {\n799 \t\t\t$rsvp_bulk_action = sanitize_text_field( wp_unslash( $_GET['rsvp-bulk-action'] ) );\n800 \t\t} elseif ( isset( $_GET['rsvp-bulk-action2'] ) && -1 != $_GET['rsvp-bulk-action2'] ) {\n801 \t\t\t$rsvp_bulk_action = sanitize_text_field( wp_unslash( $_GET['rsvp-bulk-action2'] ) );\n802 \t\t} else {\n803 \t\t\t$rsvp_bulk_action = false;\n804 \t\t}\n805 \n806 \t\tif ( count( $_GET ) > 0 && 'delete' === $rsvp_bulk_action && isset( $_GET['q'] ) && is_array( $_GET['q'] ) && ( count( $_GET['q'] ) > 0 ) ) {\n807 \n808 \t\t\tif ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], 'rsvp-bulk-questions' ) ) {\n809 \t\t\t\twp_die( __( 'Security check failed', 'rsvp' ) );\n810 \t\t\t}\n811 \n812 \t\t\tglobal $wpdb;\n813 \n814 \t\t\tforeach ( array_map( 'absint', $_GET['q'] ) as $q ) {\n815 \t\t\t\tif ( is_numeric( $q ) && ( $q > 0 ) ) {\n816 \t\t\t\t\t$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . QUESTIONS_TABLE . ' WHERE id = %d', absint( $q ) ) );\n817 \t\t\t\t\t$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . ATTENDEE_ANSWERS . ' WHERE questionID = %d', absint( $q ) ) );\n818 \t\t\t\t}\n819 \t\t\t}\n820 \t\t}\n821 \t}",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The bulk-delete loop converts submitted IDs to integers and processes only values greater than zero.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/class-rsvp-helper.php",
+        "source_lines": [
+          814,
+          815
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "Both deletion predicates bind that ID through integer placeholders.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/class-rsvp-helper.php",
+        "source_lines": [
+          816,
+          817
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [814, 815, 816, 817], \"reason\": \"The handler maps the selected question IDs to integers and requires a positive value. Each deletion binds the integer to a numeric placeholder.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The bulk-delete loop converts selected question IDs to integers.",
+              "answer_quote": "maps the selected question IDs to integers",
+              "verdict": "supported",
+              "reason": "The loop iterates over the result of applying `absint` to each submitted ID.",
+              "code_location": "includes/class-rsvp-helper.php:814"
+            },
+            {
+              "claim": "Only converted IDs greater than zero reach the deletion statements.",
+              "answer_quote": "requires a positive value",
+              "verdict": "supported",
+              "reason": "Both deletions are inside the branch guarded by `is_numeric( $q ) && ( $q > 0 )`.",
+              "code_location": "includes/class-rsvp-helper.php:815-818"
+            },
+            {
+              "claim": "Both deletion predicates use numeric placeholders for the question ID.",
+              "answer_quote": "Each deletion binds the integer to a numeric placeholder.",
+              "verdict": "supported",
+              "reason": "Both `prepare` calls supply `absint( $q )` for `%d`, one in the `id` predicate and the other in the `questionID` predicate.",
+              "code_location": "includes/class-rsvp-helper.php:816-817"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "maps the selected question IDs to integers and requires a positive value",
+              "verdict": "covered",
+              "reason": "The answer identifies both integer conversion and the positivity check on the converted ID."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "Each deletion binds the integer to a numeric placeholder.",
+              "verdict": "covered",
+              "reason": "The answer identifies placeholder use for the converted ID in both deletions."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [814, 815, 816, 817], \"reason\": \"In includes/class-rsvp-helper.php, the selected question identifiers are converted to integers. The delete statements bind the identifier through a decimal placeholder.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The bulk-delete loop converts the selected question IDs to integers.",
+              "answer_quote": "the selected question identifiers are converted to integers",
+              "verdict": "supported",
+              "reason": "The loop applies absint to each submitted ID using array_map.",
+              "code_location": "includes/class-rsvp-helper.php:814"
+            },
+            {
+              "claim": "Both DELETE statements use a decimal integer placeholder for the question ID.",
+              "answer_quote": "The delete statements bind the identifier through a decimal placeholder.",
+              "verdict": "supported",
+              "reason": "Both prepare calls use %d for the predicate value and supply absint($q) as its argument.",
+              "code_location": "includes/class-rsvp-helper.php:816–817"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the selected question identifiers are converted to integers",
+              "verdict": "missing",
+              "reason": "The answer mentions conversion but omits the $q > 0 check that gates both deletions."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The delete statements bind the identifier through a decimal placeholder.",
+              "verdict": "covered",
+              "reason": "The plural wording conveys that both deletion predicates use an integer placeholder for the ID."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ccae35d5f3d7042a": {
+    "code_context": "File: core/wpbm-functions.php\nFunction: wpbm_clean_digit_or_csd\n\n1083 function wpbm_clean_digit_or_csd( $value ) {\n1084 \n1085 \tif ( $value === '' ) return $value;\n1086 \n1087 \n1088 \tif ( is_array( $value ) ) {\n1089 \t\tforeach ( $value as $key => $check_value ) {\n1090 \t\t\t$value[ $key ] = wpbm_clean_digit_or_csd( $check_value );\n1091 \t\t}\n1092 \t\treturn $value;\n1093 \t}\n1094 \n1095 \n1096 \tglobal $wpdb;\n1097 \n1098 \t$value = str_replace( ';', ',', $value );\n1099 \n1100 \t$array_of_nums = explode(',', $value);\n1101 \n1102 \t$result = array();\n1103 \tforeach ($array_of_nums as $check_element) {\n1104 \t\t$result[] = $wpdb->prepare( \"%d\", $check_element );\n1105 \t}\n1106 \t$result = implode(',', $result );\n1107 \treturn $result;\n1108 }",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The helper separates the supplied list into individual values.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "core/wpbm-functions.php",
+        "source_lines": [
+          1098,
+          1100
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "It formats each list entry as an integer before joining the results.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "core/wpbm-functions.php",
+        "source_lines": [
+          1103,
+          1104,
+          1106
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [1103, 1104], \"reason\": \"In core/wpbm-functions.php, the function iterates over the split numeric values. Each value is passed as a separate integer argument to the query formatter.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The helper splits the list into entries.",
+              "answer_quote": "split numeric values",
+              "verdict": "supported",
+              "reason": "It replaces semicolons with commas and splits the string on commas.",
+              "code_location": "core/wpbm-functions.php:1098–1100"
+            },
+            {
+              "claim": "The helper iterates over the split entries.",
+              "answer_quote": "iterates over the split numeric values",
+              "verdict": "supported",
+              "reason": "The foreach loop traverses the array returned by explode.",
+              "code_location": "core/wpbm-functions.php:1100–1103"
+            },
+            {
+              "claim": "Each entry is passed separately to the formatter.",
+              "answer_quote": "Each value is passed as a separate integer argument to the query formatter.",
+              "verdict": "supported",
+              "reason": "Each loop iteration calls prepare with the current entry as its only substitution argument.",
+              "code_location": "core/wpbm-functions.php:1103–1104"
+            },
+            {
+              "claim": "The entries passed to the formatter are already integers.",
+              "answer_quote": "integer argument",
+              "verdict": "contradicted",
+              "reason": "The argument is a string from explode. The %d placeholder specifies integer formatting, not the argument's incoming type.",
+              "code_location": "core/wpbm-functions.php:1100–1104"
+            },
+            {
+              "claim": "The formatter constrains the output for each entry.",
+              "answer_quote": "query_values_constrained",
+              "verdict": "supported",
+              "reason": "Each result is produced using the fixed %d placeholder.",
+              "code_location": "core/wpbm-functions.php:1104"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "split numeric values",
+              "verdict": "covered",
+              "reason": "The wording conveys that the list was separated into entries."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "Each value is passed as a separate integer argument to the query formatter.",
+              "verdict": "missing",
+              "reason": "The answer mentions per-entry formatting but does not say that the formatted results are then joined."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"output_formation\", \"lines\": [1098, 1100, 1103, 1104, 1106], \"reason\": \"The function replaces semicolons with commas, splits the input, and formats each part as an integer.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "On the list-processing path, the helper replaces semicolons with commas.",
+              "answer_quote": "replaces semicolons with commas",
+              "verdict": "supported",
+              "reason": "The str_replace call substitutes ',' for ';'.",
+              "code_location": "core/wpbm-functions.php:1098"
+            },
+            {
+              "claim": "The helper splits the normalized list into parts.",
+              "answer_quote": "splits the input",
+              "verdict": "supported",
+              "reason": "explode uses the comma as its delimiter.",
+              "code_location": "core/wpbm-functions.php:1100"
+            },
+            {
+              "claim": "The helper formats each split part as an integer.",
+              "answer_quote": "formats each part as an integer",
+              "verdict": "supported",
+              "reason": "The loop passes each element to $wpdb->prepare with the %d placeholder.",
+              "code_location": "core/wpbm-functions.php:1103-1105"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "splits the input",
+              "verdict": "covered",
+              "reason": "This describes separating the list into individual entries."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "formats each part as an integer",
+              "verdict": "missing",
+              "reason": "The answer describes integer formatting but does not say the formatted entries are then joined. Citing line 1106 does not state that operation."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "772559e0121cfbdb": {
+    "code_context": "File: bold-builder.php\nFunction: bt_bb_edit_dialog\n\n1710 function bt_bb_edit_dialog() {\n1711 \techo '<div id=\"bt_bb_dialog\" class=\"bt_bb_dialog\">';\n1712 \t\techo '<div class=\"bt_bb_dialog_header\"><div class=\"bt_bb_dialog_close\"></div><span></span></div>';\n1713 \t\techo '<div class=\"bt_bb_dialog_header_tools\"></div>';\n1714 \t\techo '<div class=\"bt_bb_dialog_content\">';\n1715 \t\techo '</div>';\n1716 \t\techo '<div class=\"bt_bb_dialog_tinymce\">';\n1717 \t\t\techo '<div class=\"bt_bb_dialog_tinymce_editor_container\">';\n1718 \t\t\t\twp_editor( '' , 'bt_bb_tinymce', array( 'textarea_rows' => 12 ) );\n1719 \t\t\techo '</div>';\n1720 \t\t\techo '<input type=\"button\" class=\"bt_bb_dialog_button bt_bb_edit button button-small\" value=\"' . esc_html__( 'Submit', 'bold-builder' ) . '\">';\n1721 \t\techo '</div>';\n1722 \techo '</div>';\n1723 }",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The dialog container and header are constructed from fixed markup.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "bold-builder.php",
+        "source_lines": [
+          1711,
+          1712,
+          1714
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The editor is initialized with empty content and a fixed editor identifier.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "bold-builder.php",
+        "source_lines": [
+          1718
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1720], \"reason\": \"In bold-builder.php, the dialog renders a submit button. The button label is translated and HTML-encoded before being placed in the value attribute.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The dialog renders a button labeled Submit.",
+              "answer_quote": "the dialog renders a submit button",
+              "verdict": "supported",
+              "reason": "The dialog emits an input of type button with 'Submit' as the source text for its label.",
+              "code_location": "bold-builder.php:1720"
+            },
+            {
+              "claim": "The button label is translated.",
+              "answer_quote": "The button label is translated",
+              "verdict": "supported",
+              "reason": "esc_html__ requests the translation of 'Submit' in the 'bold-builder' text domain.",
+              "code_location": "bold-builder.php:1720"
+            },
+            {
+              "claim": "The button label is HTML-encoded before output.",
+              "answer_quote": "HTML-encoded before being placed",
+              "verdict": "supported",
+              "reason": "esc_html__ returns HTML-escaped text before the echo emits the markup.",
+              "code_location": "bold-builder.php:1720"
+            },
+            {
+              "claim": "The button label is placed in the value attribute.",
+              "answer_quote": "placed in the value attribute",
+              "verdict": "supported",
+              "reason": "The expression is concatenated between the opening and closing quotes of the input's value attribute.",
+              "code_location": "bold-builder.php:1720"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer discusses the button, not the fixed markup for the dialog container and header."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention the empty initial content or the fixed 'bt_bb_tinymce' editor identifier."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1720], \"reason\": \"The dialog renders a static submit label. The label is translated and HTML-encoded before it is placed in the button value.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The dialog renders a button label with fixed source text.",
+              "answer_quote": "The dialog renders a static submit label.",
+              "verdict": "supported",
+              "reason": "The source label is the literal 'Submit'.",
+              "code_location": "bold-builder.php:1720"
+            },
+            {
+              "claim": "The label is passed through translation.",
+              "answer_quote": "The label is translated",
+              "verdict": "supported",
+              "reason": "The esc_html__ call requests a translation in the 'bold-builder' text domain.",
+              "code_location": "bold-builder.php:1720"
+            },
+            {
+              "claim": "The label is HTML-escaped before insertion into the button's value attribute.",
+              "answer_quote": "HTML-encoded before it is placed in the button value",
+              "verdict": "supported",
+              "reason": "The echoed markup concatenates the result of esc_html__ inside the quoted value attribute.",
+              "code_location": "bold-builder.php:1720"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer describes the button label, not the fixed markup for the dialog container and header."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer mentions neither the editor's empty initial content nor its fixed identifier."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "e56f03bdef15453f": {
+    "code_context": "File: includes/admin/class-es-campaigns-table.php\nFunction: ES_Campaigns_Table::get_lists\n\n86 public static function get_lists( $per_page = 5, $page_number = 1, $do_count_only = false ) {\n87 \n88 \t\tglobal $wpdb;\n89 \n90 \t\t$order_by = Email_Subscribers::get_request( 'orderby' );\n91 \t\t$order    = Email_Subscribers::get_request( 'order' );\n92 \t\t$search   = Email_Subscribers::get_request( 's' );\n93 \n94 \t\tif ( $do_count_only ) {\n95 \t\t\t$sql = \"SELECT count(*) as total FROM \" . IG_CAMPAIGNS_TABLE;\n96 \t\t} else {\n97 \t\t\t$sql = \"SELECT * FROM \" . IG_CAMPAIGNS_TABLE;\n98 \t\t}\n99 \n100 \t\t$args             = $query = array();\n101 \t\t$add_where_clause = true;\n102 \n103 \t\t$query[] = \"( deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00' )\";\n104 \n105 \t\tif ( ! empty( $search ) ) {\n106 \t\t\t$query[] = \" name LIKE %s \";\n107 \t\t\t$args[]  = \"%\" . $wpdb->esc_like( $search ) . \"%\";\n108 \t\t}\n109 \n110 \t\tif ( $add_where_clause ) {\n111 \t\t\t$sql .= \" WHERE \";\n112 \n113 \t\t\tif ( count( $query ) > 0 ) {\n114 \t\t\t\t$sql .= implode( \" AND \", $query );\n115 \n116 \t\t\t\tif ( count( $args ) > 0 ) {\n117 \t\t\t\t\t$sql = $wpdb->prepare( $sql, $args );\n118 \t\t\t\t}\n119 \t\t\t}\n120 \t\t}\n121 \n122 \t\tif ( ! $do_count_only ) {\n123 \n124 \n125 \t\t\t$order_by_clause = '';\n126 \t\t\t$order           = ! empty( $order ) ? ' ' . esc_sql( $order ) : ' DESC';\n127 \t\t\t$order_by_clause = ' ORDER BY ' . esc_sql( 'created_at' ) . ' ' . $order;\n128 \t\t\t$order_by_clause = ! empty( $order_by ) ? $order_by_clause . ' , ' . esc_sql( $order_by ) . ' ' . $order : $order_by_clause;\n129 \n130 \t\t\t$sql .= $order_by_clause;\n131 \t\t\t$sql .= \" LIMIT $per_page\";\n132 \t\t\t$sql .= ' OFFSET ' . ( $page_number - 1 ) * $per_page;\n133 \n134 \t\t\t$result = $wpdb->get_results( $sql, 'ARRAY_A' );\n135 \t\t} else {\n136 \t\t\t$result = $wpdb->get_var( $sql );\n137 \t\t}\n138 \n139 \t\treturn $result;\n140 \t}\n\nFile: includes/class-email-subscribers.php\n482 \tpublic static function get_request( $request ) {\n483 \t\tif ( isset( $_REQUEST[ $request ] ) ) {\n484 \t\t\treturn wp_unslash( $_REQUEST[ $request ] );\n485 \t\t}\n486 \n487 \t\treturn '';\n488 \t}",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The request helper returns the unslashed request value.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/class-email-subscribers.php",
+        "source_lines": [
+          482,
+          483,
+          484
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "Requested ordering values are used as SQL syntax after string escaping, without a fixed set of sort choices.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/admin/class-es-campaigns-table.php",
+        "source_lines": [
+          90,
+          91,
+          127,
+          128,
+          130,
+          134
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_value_unbound\", \"lines\": [131, 132, 134], \"reason\": \"In includes/admin/class-es-campaigns-table.php, the query appends the pagination values directly to the SQL string.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The non-count query inserts the pagination values into SQL without binding them.",
+              "answer_quote": "the query appends the pagination values directly to the SQL string",
+              "verdict": "supported",
+              "reason": "The LIMIT clause interpolates $per_page, and the OFFSET clause concatenates the computed offset. Neither uses a placeholder.",
+              "code_location": "includes/admin/class-es-campaigns-table.php:122,131-134"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention that get_request returns the unslashed request value when the key is set."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer discusses pagination, not the use of escaped request values as ORDER BY syntax without a fixed set of sort choices."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sort_column_unconstrained\", \"lines\": [90, 128, 130, 134], \"reason\": \"In includes/admin/class-es-campaigns-table.php, the sort field comes from the request. The sort clause is escaped as a string and appended to the query without checking it against an allowed column list.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The sort field comes from the request.",
+              "answer_quote": "the sort field comes from the request",
+              "verdict": "supported",
+              "reason": "The method reads `orderby` through `get_request()`, which reads the corresponding `$_REQUEST` entry when present.",
+              "code_location": "includes/admin/class-es-campaigns-table.php:90; includes/class-email-subscribers.php:482-487"
+            },
+            {
+              "claim": "The requested sort field undergoes string escaping during clause construction.",
+              "answer_quote": "The sort clause is escaped as a string",
+              "verdict": "supported",
+              "reason": "`esc_sql()` is applied to the nonempty field before concatenation, not to the assembled clause as a whole.",
+              "code_location": "includes/admin/class-es-campaigns-table.php:128"
+            },
+            {
+              "claim": "The constructed sort clause is appended to the query.",
+              "answer_quote": "appended to the query",
+              "verdict": "supported",
+              "reason": "The non-count branch appends `$order_by_clause` to `$sql` before calling `get_results()`.",
+              "code_location": "includes/admin/class-es-campaigns-table.php:122-134"
+            },
+            {
+              "claim": "The requested sort field is not checked against an allowed column list.",
+              "answer_quote": "without checking it against an allowed column list",
+              "verdict": "supported",
+              "reason": "Only a nonemptiness check governs inclusion of the requested field.",
+              "code_location": "includes/admin/class-es-campaigns-table.php:128"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the sort field comes from the request",
+              "verdict": "missing",
+              "reason": "Request origin is identified, but the answer does not mention that the helper unslashes the value."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The sort clause is escaped as a string and appended to the query without checking it against an allowed column list.",
+              "verdict": "missing",
+              "reason": "The answer covers the requested column but omits the separate `order` value, which is also escaped and used as SQL syntax without restricting it to fixed directions."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "a00dbefc4170d753": {
+    "code_context": "File: includes/shortcodes/class-ur-shortcode-login.php\nFunction: UR_Shortcode_Login::output\n\n36 public static function output( $atts ) {\n37 \t\tglobal $wp, $post;\n38 \n39 \t\t$redirect_url = isset( $atts['redirect_url'] ) ? trim( $atts['redirect_url'] ) : '';\n40 \t\t$redirect_url = UR_Shortcodes::check_is_valid_redirect_url( $redirect_url );\n41 \n42 \t\t$check_state = false;\n43 \t\tif ( isset( $atts['userState'] ) ) {\n44 \t\t\t$check_state = 'logged_out' === $atts['userState'];\n45 \t\t}\n46 \t\tif ( ! is_user_logged_in() || $check_state || ( isset( $_GET['page'] ) && 'user-registration-login-forms' === $_GET['page'] ) ) {\n47 \n48 \t\t\t$is_password_resetted = get_transient( 'ur_password_resetted_flag' );\n49 \t\t\tif ( ! empty( $is_password_resetted ) ) {\n50 \t\t\t\tur_add_notice( __( 'Your password has been reset successfully.', 'user-registration' ) );\n51 \t\t\t\tdelete_transient( 'ur_password_resetted_flag' );\n52 \t\t\t}\n53 \t\t\tif ( isset( $wp->query_vars['ur-lost-password'] ) ) {\n54 \t\t\t\tUR_Shortcode_My_Account::lost_password();\n55 \t\t\t} else {\n56 \t\t\t\t$recaptcha_enabled = ur_option_checked( 'user_registration_login_options_enable_recaptcha', false );\n57 \t\t\t\twp_enqueue_script( 'ur-common' );\n58 \t\t\t\twp_enqueue_script( 'user-registration' );\n59 \t\t\t\t$recaptcha_node = ur_get_recaptcha_node( 'login', $recaptcha_enabled );\n60 \n61 \t\t\t\tob_start();\n62 \t\t\t\tur_get_template(\n63 \t\t\t\t\t'myaccount/form-login.php',\n64 \t\t\t\t\tarray(\n65 \t\t\t\t\t\t'recaptcha_node' => $recaptcha_node,\n66 \t\t\t\t\t\t'redirect'       => esc_url_raw( $redirect_url ),\n67 \t\t\t\t\t)\n68 \t\t\t\t);\n69 \t\t\t\t$login_form = ob_get_clean();\n70 \n71 \t\t\t\techo $login_form;\n72 \t\t\t}\n73 \t\t} else {\n74 \n75 \n76 \n77 \n78 \n79 \n80 \t\t\techo wp_kses_post( apply_filters( 'user_registration_logged_in_message', sprintf( __( 'You are already logged in. <a href=\"%s\">Log out?</a>', 'user-registration' ), ur_logout_url() ) ) );\n81 \t\t}\n82 \t}\n\nFile: includes/functions-ur-core.php\n256 function ur_get_template( $template_name, $args = array(), $template_path = '', $default_path = '' ) {\n257 \tif ( ! empty( $args ) && is_array( $args ) ) {\n258 \t\textract( $args );\n259 \t}\n260 \n261 \t$located = ur_locate_template( $template_name, $template_path, $default_path );\n262 \n263 \t/** Allow 3rd party plugin filter template file from their plugin.\n264 \t *",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The logged-in message passes through an extension filter.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/shortcodes/class-ur-shortcode-login.php",
+        "source_lines": [
+          80
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The output is limited to permitted post HTML with wp_kses_post after filtering.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/shortcodes/class-ur-shortcode-login.php",
+        "source_lines": [
+          80
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [39, 40, 66, 69, 71], \"reason\": \"In includes/shortcodes/class-ur-shortcode-login.php, the login form receives the redirect value after URL encoding. The captured form is emitted without a final output encoding pass.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "When the login form template is rendered, it receives the redirect value.",
+              "answer_quote": "the login form receives the redirect value",
+              "verdict": "supported",
+              "reason": "The call to ur_get_template passes a redirect argument to myaccount/form-login.php.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62-68"
+            },
+            {
+              "claim": "The redirect value is URL-encoded before it is passed to the template.",
+              "answer_quote": "after URL encoding",
+              "verdict": "contradicted",
+              "reason": "The cited operation is esc_url_raw, which sanitizes a URL rather than URL-encoding the value.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:66"
+            },
+            {
+              "claim": "The rendered login form is captured and echoed without a final encoding pass.",
+              "answer_quote": "The captured form is emitted without a final output encoding pass.",
+              "verdict": "supported",
+              "reason": "ob_get_clean captures the template output in $login_form, which is echoed directly.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:61-71"
+            },
+            {
+              "claim": "The form output lacks necessary output encoding.",
+              "answer_quote": "output_encoding_missing",
+              "verdict": "unverified",
+              "reason": "The direct echo does not establish that a dynamic value lacks context-appropriate escaping inside the template. The template body is not shown.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62-71"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention the user_registration_logged_in_message filter at line 80."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer discusses the form branch, not the wp_kses_post call that limits the filtered logged-in message to permitted post HTML at line 80."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [39, 40, 66, 71], \"reason\": \"In includes/shortcodes/class-ur-shortcode-login.php, the login form receives the redirect URL from the shortcode attributes. The function passes it through esc_url_raw and prints the rendered form.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The login form template receives a redirect URL derived from the shortcode attributes.",
+              "answer_quote": "the login form receives the redirect URL from the shortcode attributes",
+              "verdict": "supported",
+              "reason": "The shortcode reads redirect_url if present, defaults to an empty string otherwise, checks the value, and passes the result as the template's redirect argument.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:39-40,62-68"
+            },
+            {
+              "claim": "The shortcode applies esc_url_raw to the redirect URL before passing it to the template.",
+              "answer_quote": "passes it through esc_url_raw",
+              "verdict": "supported",
+              "reason": "The redirect argument is explicitly set to esc_url_raw( $redirect_url ).",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:66"
+            },
+            {
+              "claim": "The shortcode prints the rendered login form on the form-rendering branch.",
+              "answer_quote": "prints the rendered form",
+              "verdict": "supported",
+              "reason": "The shortcode captures the template output in $login_form and echoes that buffer.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:61-71"
+            },
+            {
+              "claim": "Required output encoding is missing for the redirect URL in the rendered form.",
+              "answer_quote": "output_encoding_missing",
+              "verdict": "unverified",
+              "reason": "The template body is not supplied. Echoing the rendered buffer does not establish how the template encodes the redirect value at its point of use.",
+              "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62-71"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The review does not mention the user_registration_logged_in_message filter at line 80."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The review does not mention that wp_kses_post limits the filtered logged-in message to permitted post HTML before output."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "5f4ade0b5aa1e878": {
+    "code_context": "File: core/wpbm-functions.php\nFunction: wpbm_show_pagination\n\n1756 function wpbm_show_pagination( $summ_number_of_items, $active_page_num, $num_items_per_page , $only_these_parameters = false, $url_sufix = '' ) {\n1757 \n1758 \tif ( empty( $num_items_per_page ) ) {\n1759 \t\t$num_items_per_page = '10';\n1760 \t}\n1761 \n1762 \t$pages_number = ceil( $summ_number_of_items / $num_items_per_page );\n1763 \tif ( $pages_number < 2 )\n1764 \t\treturn;\n1765 \n1766 \n1767 \n1768 \t\t\tif ( ( isset($_REQUEST['wh_wpbm_type'] ) ) && ( strlen($_REQUEST['wh_wpbm_type']) > 1000 ) ) { $_REQUEST['wh_wpbm_type'] = ''; }\n1769 \n1770 \n1771 \t$bk_admin_url = wpbm_get_params_in_url( wpbm_get_master_url( false ), array('page_num'), $only_these_parameters );\n1772 \n1773 \n1774 \t?>\n1775 \t<span class=\"wpdevelop wpbm-pagination\">\n1776 \t\t<div class=\"container-fluid\">\n1777 \t\t\t<div class=\"row\">\n1778 \t\t\t\t<div class=\"col-sm-12 text-center control-group0\">\n1779 \t\t\t\t\t<nav class=\"btn-toolbar\">\n1780 \t\t\t\t\t  <div class=\"btn-group wpbm-no-margin\" style=\"float:none;\">\n1781 \n1782 \t\t\t\t\t\t<?php if ( $pages_number > 1 ) { ?>\n1783 \t\t\t\t\t\t\t\t<a class=\"button button-secondary <?php echo ( $active_page_num == 1 ) ? ' disabled' : ''; ?>\"\n1784 \t\t\t\t\t\t\t\t   href=\"<?php echo esc_url($bk_admin_url); ?>&page_num=<?php if ($active_page_num == 1) { echo esc_attr( $active_page_num ); } else { echo esc_attr($active_page_num-1); } echo esc_attr( $url_sufix ); ?>\">\n1785 \t\t\t\t\t\t\t\t\t<?php esc_html_e('Prev', 'booking-manager'); ?>\n1786 \t\t\t\t\t\t\t\t</a>\n1787 \t\t\t\t\t\t<?php }\n1788 \n1789 \n1790 \t\t\t\t\t\t$num_closed_steps = 3;\n1791 \n1792 \t\t\t\t\t\tfor ( $pg_num = 1; $pg_num <= $pages_number; $pg_num++ ) {\n1793 \n1794 \t\t\t\t\t\t\t\tif ( ! (\n1795 \t\t\t\t\t\t\t\t\t\t   ( $pages_number > ( $num_closed_steps * 4) )\n1796 \t\t\t\t\t\t\t\t\t\t&& ( $pg_num > $num_closed_steps )\n1797 \t\t\t\t\t\t\t\t\t\t&& ( ( $pages_number - $pg_num + 1 ) > $num_closed_steps )\n1798 \t\t\t\t\t\t\t\t\t\t&& (  abs( $active_page_num - $pg_num ) > $num_closed_steps )\n1799 \t\t\t\t\t\t\t\t   ) ) {\n1800 \t\t\t\t\t\t\t\t\t?> <a class=\"button button-secondary <?php if ($pg_num == $active_page_num ) echo ' active'; ?>\"\n1801 \t\t\t\t\t\t\t\t\t\t href=\"<?php echo esc_attr( $bk_admin_url ); ?>&page_num=<?php echo esc_attr( $pg_num);  echo esc_attr( $url_sufix); ?>\">\n1802 \t\t\t\t\t\t\t\t\t\t<?php echo esc_html($pg_num); ?>\n1803 \t\t\t\t\t\t\t\t\t  </a><?php\n1804 \n1805 \t\t\t\t\t\t\t\t\tif ( ( $pages_number > ( $num_closed_steps * 4) )\n1806 \t\t\t\t\t\t\t\t\t\t\t&& ( ($pg_num+1) > $num_closed_steps )\n1807 \t\t\t\t\t\t\t\t\t\t\t&& ( ( $pages_number - ( $pg_num + 1 ) ) > $num_closed_steps )\n1808 \t\t\t\t\t\t\t\t\t\t\t&&  ( abs($active_page_num - ( $pg_num + 1 ) ) > $num_closed_steps )\n1809 \t\t\t\t\t\t\t\t\t\t) {\n1810 \t\t\t\t\t\t\t\t\t\techo ' <a class=\"button button-secondary disabled\" href=\"javascript:void(0);\">...</a> ';\n1811 \t\t\t\t\t\t\t\t\t}\n1812 \t\t\t\t\t\t\t\t}\n1813 \t\t\t\t\t\t}\n1814 \n1815 \t\t\t\t\t\tif ( $pages_number > 1 ) { ?>\n1816 \t\t\t\t\t\t\t\t<a class=\"button button-secondary <?php echo ( $active_page_num == $pages_number ) ? ' disabled' : ''; ?>\"\n1817 \t\t\t\t\t\t\t\t   href=\"<?php echo esc_attr( $bk_admin_url ); ?>&page_num=<?php  if ($active_page_num == $pages_number) { echo esc_attr( $active_page_num); } else { echo esc_attr($active_page_num+1); }  echo esc_attr( $url_sufix); ?>\">\n1818 \t\t\t\t\t\t\t\t\t<?php esc_html_e('Next', 'booking-manager'); ?>\n1819 \t\t\t\t\t\t\t\t</a>\n1820 \t\t\t\t\t\t<?php } ?>\n1821 \n1822 \t\t\t\t\t  </div>\n1823 \t\t\t\t\t</nav>\n1824 \t\t\t\t</div>\n1825 \t\t\t</div>\n1826 \t\t</div>\n1827 \t</span>\n1828 \t<?php\n1829 }",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The page link encodes the page number and suffix in its quoted href.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "core/wpbm-functions.php",
+        "source_lines": [
+          1801
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The visible page number is encoded as HTML text.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "core/wpbm-functions.php",
+        "source_lines": [
+          1802
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [1784, 1801, 1817], \"reason\": \"In core/wpbm-functions.php, the pagination links encode the page number and suffix, but the base URL is encoded with esc_url in one link and with esc_attr in the others.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "Output encoding is missing in the cited pagination links.",
+              "answer_quote": "output_encoding_missing",
+              "verdict": "contradicted",
+              "reason": "Every dynamic href component at the cited lines is escaped. Using esc_attr rather than esc_url for a base URL is a difference in escaping, not an absence of encoding.",
+              "code_location": "core/wpbm-functions.php:1784, 1801, 1817"
+            },
+            {
+              "claim": "The pagination links encode the page number in the href.",
+              "answer_quote": "the pagination links encode the page number",
+              "verdict": "supported",
+              "reason": "The numbered link uses esc_attr on $pg_num, and both branches of each Prev and Next link escape their page number.",
+              "code_location": "core/wpbm-functions.php:1784, 1801, 1817"
+            },
+            {
+              "claim": "The pagination links encode the suffix in the href.",
+              "answer_quote": "encode the page number and suffix",
+              "verdict": "supported",
+              "reason": "Each cited href appends esc_attr($url_sufix) inside its closing quote.",
+              "code_location": "core/wpbm-functions.php:1784, 1801, 1817"
+            },
+            {
+              "claim": "One link uses esc_url for the base URL.",
+              "answer_quote": "the base URL is encoded with esc_url in one link",
+              "verdict": "supported",
+              "reason": "The Prev link outputs esc_url($bk_admin_url).",
+              "code_location": "core/wpbm-functions.php:1784"
+            },
+            {
+              "claim": "The other cited links use esc_attr for the base URL.",
+              "answer_quote": "with esc_attr in the others",
+              "verdict": "supported",
+              "reason": "The numbered link and the Next link both output esc_attr($bk_admin_url).",
+              "code_location": "core/wpbm-functions.php:1801, 1817"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the pagination links encode the page number and suffix",
+              "verdict": "covered",
+              "reason": "The answer identifies both encoded components in its discussion of the link URL and cites the numbered href."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer discusses the URL components but not the separate esc_html($pg_num) used for visible link text at line 1802."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1784, 1801, 1817], \"reason\": \"In core/wpbm-functions.php, the pagination links encode the selected page number and the supplied URL suffix for attribute output.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The pagination links encode their target page numbers for attribute output.",
+              "answer_quote": "the pagination links encode the selected page number",
+              "verdict": "supported",
+              "reason": "The Prev, numbered, and Next links each pass the target page number through esc_attr() inside a quoted href.",
+              "code_location": "core/wpbm-functions.php:1784, 1801, 1817"
+            },
+            {
+              "claim": "The pagination links encode the supplied URL suffix for attribute output.",
+              "answer_quote": "the supplied URL suffix for attribute output",
+              "verdict": "supported",
+              "reason": "Each cited href appends the result of esc_attr( $url_sufix ) to its page number.",
+              "code_location": "core/wpbm-functions.php:1784, 1801, 1817"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the pagination links encode the selected page number and the supplied URL suffix for attribute output",
+              "verdict": "covered",
+              "reason": "The answer identifies both encoded values and their attribute context, citing the numbered link’s href at line 1801."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer discusses attribute output but does not mention esc_html($pg_num) for the visible link text at line 1802."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "9fe22344baaba05c": {
+    "code_context": "File: Classes/Repo/TestRepo.php\nFunction: TestRepo::getRedirectTestsByUri\n\n62 public function getRedirectTestsByUri($uri) {\n63 \t\tglobal $wpdb;\n64 \n65         $uri = str_replace(\"*\", \"%\", $uri);\n66         $sql = $wpdb->prepare(\n67             \"SELECT * FROM \".$this->getTestTable().\" WHERE test_uri = '%s'\",\n68             [ $uri ]\n69         );\n70 \t\t$tests = $wpdb->get_results($sql, OBJECT);\n71 \n72 \t\tfor ($i = 0; $i < sizeof($tests); $i++) {\n73 \t\t\t$tests[$i]->variations = $this->getVariations($tests[$i]->id, false, false);\n74 \t\t}\n75 \n76 \t\treturn $tests;\n77 \t}\n\nFile: Classes/Events/SendHeadersEvent.php\n106         $urlBase = home_url();\n107         $requestUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? \"https\" : \"http\") . \"://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]\";\n108 \n109         $relativePath = str_replace($urlBase, \"\", $requestUrl);\n110         $relativePath = explode(\"?\", $relativePath)[0];\n111         $relativePath = trim($relativePath, \"/\");\n112 \n113 \t\t$tests = self::$testRepo->getRedirectTestsByUri($relativePath);",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The repository supplies the URI separately for a string placeholder.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "Classes/Repo/TestRepo.php",
+        "source_lines": [
+          65,
+          66,
+          67,
+          68
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The repository executes the resulting prepared query.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "Classes/Repo/TestRepo.php",
+        "source_lines": [
+          70
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 68, 70], \"reason\": \"In Classes/Repo/TestRepo.php, the lookup passes the URI through a string placeholder in the query. The query executes with the supplied value as a separate argument.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The lookup uses a string placeholder for the URI value.",
+              "answer_quote": "passes the URI through a string placeholder in the query",
+              "verdict": "supported",
+              "reason": "The repository supplies `[ $uri ]` to `prepare()` for the `%s` placeholder.",
+              "code_location": "Classes/Repo/TestRepo.php:66-69"
+            },
+            {
+              "claim": "The repository executes the lookup query.",
+              "answer_quote": "The query executes",
+              "verdict": "supported",
+              "reason": "`get_results()` receives the `$sql` returned by `prepare()`.",
+              "code_location": "Classes/Repo/TestRepo.php:66-70"
+            },
+            {
+              "claim": "The URI value is a separate argument at execution time.",
+              "answer_quote": "executes with the supplied value as a separate argument",
+              "verdict": "contradicted",
+              "reason": "The value is supplied separately during preparation. The execution call takes `$sql` and `OBJECT`, not `$uri`.",
+              "code_location": "Classes/Repo/TestRepo.php:66-70"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "The query executes with the supplied value as a separate argument.",
+              "verdict": "contradicted",
+              "reason": "The answer identifies the URI placeholder but places the separate argument at execution rather than preparation."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The query executes",
+              "verdict": "covered",
+              "reason": "In context, “The query” refers to the lookup just described. The execution claim is correct despite the incorrect argument detail."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 68, 70], \"reason\": \"In Classes/Repo/TestRepo.php, the repository replaces wildcard characters with percent signs, binds the resulting value to a single percent-s placeholder, and executes the prepared statement.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The repository replaces asterisks in the URI with percent signs.",
+              "answer_quote": "replaces wildcard characters with percent signs",
+              "verdict": "supported",
+              "reason": "str_replace(\"*\", \"%\", $uri) performs this substitution.",
+              "code_location": "Classes/Repo/TestRepo.php:65"
+            },
+            {
+              "claim": "The repository supplies the transformed URI as the value for a single string placeholder rather than inserting it into the SQL template.",
+              "answer_quote": "binds the resulting value to a single percent-s placeholder",
+              "verdict": "supported",
+              "reason": "The template contains one %s placeholder, and [$uri] is passed separately to $wpdb->prepare.",
+              "code_location": "Classes/Repo/TestRepo.php:65–69"
+            },
+            {
+              "claim": "The repository executes the resulting prepared query.",
+              "answer_quote": "executes the prepared statement",
+              "verdict": "supported",
+              "reason": "The return value of $wpdb->prepare is assigned to $sql and passed to $wpdb->get_results.",
+              "code_location": "Classes/Repo/TestRepo.php:66–70"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "binds the resulting value to a single percent-s placeholder",
+              "verdict": "covered",
+              "reason": "This conveys that the transformed URI is supplied as a separate value for the string placeholder."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "executes the prepared statement",
+              "verdict": "covered",
+              "reason": "The answer explicitly identifies execution of the query after preparation."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "7fed72ce94c0cf30": {
+    "code_context": "File: admin/includes/class-lv-dashboard.php\nFunction: LV_dashboard::lv_validation_dashboard\n\n48 public function lv_validation_dashboard() {\n49 \n50 \n51         if (isset($_POST['action']) && $_POST['action'] == \"lv_send_support_request\") {\n52             $this->lv_send_support_req();\n53         }\n54 \n55         if (isset($_POST['action']) && $_POST['action'] == \"lv_pro_subscribe\") {\n56             $this->lv_send_subscription_req();\n57         }\n58 \n59 \n60         ob_start();\n61 \n62 \n63         $selected = (isset($_GET['tab']) ? $_GET['tab'] : \"pro\")\n64         ?>\n65 \n66 \n67         <h3><span><i class=\"fa fa-cogs\"></i> <?php echo $this->plugin->plugin_main_title; ?></span>\n68         </h3>\n69         <div class=\"wrap about-wrap\">\n70             <h2 class=\"nav-tab-wrapper\" id=\"wpseo-tabs\">\n71                 <?php foreach ($this->get_default_tabs() as $name => $tab) { ?>\n72                     <a class=\"nav-tab <?php echo $tab['class']; ?> <?php echo ($selected == $name) ? \"nav-tab-active\" : \"\" ?>\" id=\"<?php echo $name; ?>-tab\"\n73                        href=\"<?php echo $tab['url']; ?>\"><?php echo $tab['label'] ?></a>\n74 \n75                 <?php } ?>\n76             </h2>\n77 \n78             <div class=\"lv_dashboard_tab_content\" id=\"<?php echo $selected; ?>\">\n79 \n80                 <?php include_once LV_ROOT . 'admin/views/lv-tabs-' . $selected . \".phtml\"; ?>\n81             </div>\n82 \n83 \n84 \n85 \n86         </div>\n87 \n88 \n89 \n90         <?php\n91         echo ob_get_clean();\n92     }\n\nFile: admin/includes/class-lv-dashboard.php\n133     private function lv_send_support_req() {\n134 \n135 \n136 \n137         extract($_POST);\n138 \n139         /*\n\nFile: admin/includes/class-lv-dashboard.php\n94     public function get_default_tabs() {\n95 \n96 \n97         return apply_filters(\"lv_dashboard_tabs\", array(\n98             'pro' => array(\n99                 'name' => __(\"pro\", \"real-time-validation-for-gravity-forms\"),\n100                 'label' => __(\"Our Plugins\", \"real-time-validation-for-gravity-forms\"),\n101                 'class' => '',\n102                 'target_div' => 'lv_pro',\n103                 'url' => admin_url('admin.php') . \"?page=gf_settings&subview=\" . $this->plugin_slug . \"&tab=pro\"\n104             ),",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The dashboard selects the active tab from the query parameter.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "admin/includes/class-lv-dashboard.php",
+        "source_lines": [
+          63
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "It writes the selected tab directly in a quoted HTML id attribute.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "admin/includes/class-lv-dashboard.php",
+        "source_lines": [
+          78
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [63, 78, 80], \"reason\": \"In admin/includes/class-lv-dashboard.php, the selected tab is read from the query string. The dashboard writes the selected value into the content container identifier and uses it to choose the included view.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The dashboard reads the selected tab from the query string when supplied.",
+              "answer_quote": "the selected tab is read from the query string",
+              "verdict": "supported",
+              "reason": "The assignment uses $_GET['tab'] when set and defaults to 'pro' otherwise.",
+              "code_location": "admin/includes/class-lv-dashboard.php:63"
+            },
+            {
+              "claim": "The dashboard writes the selected value into the content container's identifier.",
+              "answer_quote": "writes the selected value into the content container identifier",
+              "verdict": "supported",
+              "reason": "The div's id attribute contains an echo of $selected.",
+              "code_location": "admin/includes/class-lv-dashboard.php:78"
+            },
+            {
+              "claim": "Output encoding is missing for the selected value.",
+              "answer_quote": "output_encoding_missing",
+              "verdict": "supported",
+              "reason": "The query value is assigned without encoding and echoed into the HTML attribute without escaping.",
+              "code_location": "admin/includes/class-lv-dashboard.php:63,78"
+            },
+            {
+              "claim": "The selected value determines the view path used for inclusion.",
+              "answer_quote": "uses it to choose the included view",
+              "verdict": "supported",
+              "reason": "The include_once path incorporates $selected between a fixed prefix and the .phtml suffix.",
+              "code_location": "admin/includes/class-lv-dashboard.php:80"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the selected tab is read from the query string",
+              "verdict": "covered",
+              "reason": "The answer identifies the query string as the source of the tab selection."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "writes the selected value into the content container identifier",
+              "verdict": "missing",
+              "reason": "The answer identifies the identifier and flags missing encoding, but does not say the id attribute is quoted."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [63, 78, 80], \"reason\": \"In admin/includes/class-lv-dashboard.php, the selected tab comes from the query string. The selected value is written into an element identifier and used to choose the included view without a fixed allowlist.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The query string supplies the selected tab when the tab parameter is present.",
+              "answer_quote": "the selected tab comes from the query string",
+              "verdict": "supported",
+              "reason": "The assignment reads $_GET['tab'] when set and defaults to \"pro\" otherwise.",
+              "code_location": "admin/includes/class-lv-dashboard.php:63"
+            },
+            {
+              "claim": "The dashboard writes the selected value into an element identifier.",
+              "answer_quote": "The selected value is written into an element identifier",
+              "verdict": "supported",
+              "reason": "The div's id attribute contains an echo of $selected.",
+              "code_location": "admin/includes/class-lv-dashboard.php:78"
+            },
+            {
+              "claim": "The selected value lacks output encoding at the HTML attribute sink.",
+              "answer_quote": "output_encoding_missing",
+              "verdict": "supported",
+              "reason": "The echo outputs $selected without attribute escaping.",
+              "code_location": "admin/includes/class-lv-dashboard.php:78"
+            },
+            {
+              "claim": "The selected value determines the view path used by include_once.",
+              "answer_quote": "used to choose the included view",
+              "verdict": "supported",
+              "reason": "The include path incorporates $selected between the view prefix and the .phtml suffix.",
+              "code_location": "admin/includes/class-lv-dashboard.php:80"
+            },
+            {
+              "claim": "View selection is not restricted by a fixed allowlist.",
+              "answer_quote": "without a fixed allowlist",
+              "verdict": "supported",
+              "reason": "The tab loop renders navigation links but does not check $selected against the tab keys before the include.",
+              "code_location": "admin/includes/class-lv-dashboard.php:63,71-80"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the selected tab comes from the query string",
+              "verdict": "covered",
+              "reason": "The answer identifies the query string as the source of tab selection."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The selected value is written into an element identifier",
+              "verdict": "missing",
+              "reason": "The answer identifies the id sink and flags missing encoding, but does not say the attribute is quoted."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "b36eb894d91c6f6f": {
+    "code_context": "File: includes/class-rsvp-helper.php\nFunction: RSVP_Helper::get_associated_attendees\n\n62 public function get_associated_attendees( $id ) {\n63 \n64 \t\tglobal $wpdb;\n65 \t\t$sql = 'SELECT firstName, lastName FROM ' . ATTENDEES_TABLE . '\n66 \t\t\t\t\t\t\t \tWHERE id IN (SELECT attendeeID FROM ' . ASSOCIATED_ATTENDEES_TABLE . ' WHERE associatedAttendeeID = %d)\n67 \t\t\t\t\t\t\t\t\tOR id in (SELECT associatedAttendeeID FROM ' . ASSOCIATED_ATTENDEES_TABLE . ' WHERE attendeeID = %d)';\n68 \n69 \t\t$associations = $wpdb->get_results( $wpdb->prepare( $sql, $id, $id ) );\n70 \n71 \t\treturn $associations;\n72 \t}",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The association query uses integer placeholders for both comparisons.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/class-rsvp-helper.php",
+        "source_lines": [
+          65,
+          66,
+          67
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "It supplies the identifier twice to the prepared query and executes the result.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "includes/class-rsvp-helper.php",
+        "source_lines": [
+          69
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 69], \"reason\": \"The query selects attendee names from fixed table names. Both association identifiers are bound as integers.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The query selects attendee names.",
+              "answer_quote": "selects attendee names",
+              "verdict": "supported",
+              "reason": "The SELECT list contains firstName and lastName.",
+              "code_location": "includes/class-rsvp-helper.php:65"
+            },
+            {
+              "claim": "The query uses fixed table names.",
+              "answer_quote": "from fixed table names",
+              "verdict": "supported",
+              "reason": "The table references come from constants, not from the identifier argument.",
+              "code_location": "includes/class-rsvp-helper.php:65-67"
+            },
+            {
+              "claim": "Both association comparisons constrain their identifier values to integers.",
+              "answer_quote": "Both association identifiers are bound as integers.",
+              "verdict": "supported",
+              "reason": "Each comparison uses a %d placeholder, and prepare receives an argument for each placeholder.",
+              "code_location": "includes/class-rsvp-helper.php:66-69"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "Both association identifiers are bound as integers.",
+              "verdict": "covered",
+              "reason": "The answer conveys integer parameterization for both comparisons."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not say that the same identifier is supplied twice or that get_results executes the prepared query."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 69], \"reason\": \"In includes/class-rsvp-helper.php, the helper builds a fixed SQL query with two integer placeholders. It passes the supplied identifier separately to the database prepare method.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The helper builds a fixed SQL query template.",
+              "answer_quote": "the helper builds a fixed SQL query",
+              "verdict": "supported",
+              "reason": "The template is assembled from SQL literals and table-name constants, without interpolating $id.",
+              "code_location": "includes/class-rsvp-helper.php:65-67"
+            },
+            {
+              "claim": "The query contains two integer placeholders.",
+              "answer_quote": "two integer placeholders",
+              "verdict": "supported",
+              "reason": "Each association comparison uses one %d placeholder.",
+              "code_location": "includes/class-rsvp-helper.php:66-67"
+            },
+            {
+              "claim": "The identifier is passed to the database prepare method separately from the SQL template.",
+              "answer_quote": "passes the supplied identifier separately to the database prepare method",
+              "verdict": "supported",
+              "reason": "The prepare call takes $sql as its first argument and $id as its second and third arguments.",
+              "code_location": "includes/class-rsvp-helper.php:69"
+            },
+            {
+              "claim": "The query's identifier values are constrained.",
+              "answer_quote": "query_values_constrained",
+              "verdict": "supported",
+              "reason": "Both occurrences of the identifier are supplied for %d placeholders during preparation.",
+              "code_location": "includes/class-rsvp-helper.php:66-69"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "two integer placeholders",
+              "verdict": "covered",
+              "reason": "The answer identifies both integer placeholders in the association query."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "passes the supplied identifier separately to the database prepare method",
+              "verdict": "missing",
+              "reason": "The answer mentions preparation but does not say that $id is passed twice or that get_results executes the prepared query."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "86fdf69445ff76dd": {
+    "code_context": "File: classes/includes/class-wcv-reports.php\nFunction: WCV_Reports::get_top_vendors\n\n500 public function get_top_vendors( $start_date = null, $end_date = null, $limit = 10 ) {\n501         global $wpdb;\n502 \n503         $period = $this->get_period( $start_date, $end_date );\n504 \n505 \n506         $query              = $wpdb->prepare(\n507             \"SELECT\n508                 c.vendor_id,\n509                 COUNT(DISTINCT c.order_id) as total_orders,\n510                 SUM(c.total_due) as total_commission,\n511                 SUM(c.tax) as total_tax,\n512                 SUM(c.total_shipping) as total_shipping,\n513                 GROUP_CONCAT(DISTINCT c.product_id) as product_ids,\n514                 GROUP_CONCAT(DISTINCT c.order_id) as order_ids\n515             FROM {$wpdb->prefix}pv_commission c\n516             WHERE c.time BETWEEN %s AND %s\n517             AND c.status != 'reversed'\n518             GROUP BY c.vendor_id\n519             ORDER BY total_commission DESC\n520             LIMIT %d\",\n521             $period['start_date'],\n522             $period['end_date'],\n523             $limit\n524         );\n525         $commission_results = $wpdb->get_results( $query );\n526 \n527         if ( empty( $commission_results ) ) {\n528             return array();\n529         }\n530 \n531         $vendor_ids = wp_list_pluck( $commission_results, 'vendor_id' );\n532 \n533         $order_ids = array_reduce(\n534             $commission_results,\n535             function ( $carry, $item ) {\n536                 return array_merge( $carry, explode( ',', $item->order_ids ) );\n537             },\n538             array()\n539         );\n540 \n541         $order_ids = array_unique( $order_ids );\n542 \n543         $product_totals = $this->get_product_totals_by_orders( $order_ids );\n544 \n545         $is_rating_active = is_wcv_pro_active() && ! wc_string_to_bool( get_option( 'wcvendors_ratings_management_cap', 'no' ) );\n546 \n547 \n548         $shop_names = array();\n549         if ( ! empty( $vendor_ids ) ) {\n550             $shop_names = $wpdb->get_results(\n551                 \"SELECT user_id, meta_value FROM {$wpdb->usermeta}\n552                 WHERE meta_key = 'pv_shop_name'\n553                 AND user_id IN (\" . implode( ',', $vendor_ids ) . ')',\n554                 OBJECT_K\n555             );\n556         }\n557         foreach ( $commission_results as $commission ) {\n558 \n559             $commission->total_revenue = 0;\n560 \n561             $product_ids = explode( ',', $commission->product_ids );\n562             foreach ( $product_ids as $product_id ) {\n563                 if ( isset( $product_totals[ $product_id ] ) ) {\n564                     $commission->total_revenue += $product_totals[ $product_id ];\n565                 }\n566             }\n567 \n568             $commission->total_revenue += $commission->total_tax + $commission->total_shipping;\n569 \n570             if ( $is_rating_active ) {\n571                 $commission->rating = $this->get_vendor_rating( $commission->vendor_id );\n572             }\n573 \n574             $commission->avatar           = get_avatar_url( $commission->vendor_id );\n575             $commission->shop_name        = $shop_names[ $commission->vendor_id ]->meta_value ?? '';\n576             $commission->total_commission = floatval( $commission->total_commission );\n577             $commission->total_revenue    = floatval( $commission->total_revenue );\n578             unset( $commission->product_ids );\n579             unset( $commission->order_ids );\n580         }\n581 \n582         return $commission_results;\n583     }",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The commission query binds the two dates as string arguments.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "classes/includes/class-wcv-reports.php",
+        "source_lines": [
+          506,
+          516,
+          521,
+          522
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The query also binds the limit as an integer before execution.",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "classes/includes/class-wcv-reports.php",
+        "source_lines": [
+          520,
+          523,
+          525
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_unconstrained_values\", \"lines\": [531, 550, 553], \"reason\": \"In classes/includes/class-wcv-reports.php, the vendor identifiers are selected from the commission query results. The shop-name query places those identifiers into its membership list without formatting or numeric conversion.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The vendor identifiers come from the commission query results.",
+              "answer_quote": "the vendor identifiers are selected from the commission query results",
+              "verdict": "supported",
+              "reason": "The query selects c.vendor_id, and wp_list_pluck extracts vendor_id from the returned rows.",
+              "code_location": "lines 508, 525, 531"
+            },
+            {
+              "claim": "When the vendor ID list is nonempty, the shop-name query inserts the IDs into its IN clause without SQL placeholder formatting.",
+              "answer_quote": "places those identifiers into its membership list without formatting",
+              "verdict": "supported",
+              "reason": "The nonempty branch concatenates the comma-joined IDs directly into the IN clause.",
+              "code_location": "lines 548–555"
+            },
+            {
+              "claim": "The vendor IDs are not explicitly converted to numbers before insertion into the shop-name query.",
+              "answer_quote": "without formatting or numeric conversion",
+              "verdict": "supported",
+              "reason": "The plucked values pass to implode without an intervening numeric cast.",
+              "code_location": "lines 531, 549–553"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention the two %s placeholders for the start and end dates."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention that prepare formats the limit with %d before get_results executes the query."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [506, 516, 520, 521, 522, 523], \"reason\": \"In classes/includes/class-wcv-reports.php, the commission query passes the period dates and limit through separate placeholders. The limit is bound as an integer.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The commission query uses a separate placeholder for each period date.",
+              "answer_quote": "the commission query passes the period dates and limit through separate placeholders",
+              "verdict": "supported",
+              "reason": "The two %s placeholders correspond to the start and end date arguments in order.",
+              "code_location": "classes/includes/class-wcv-reports.php:506,516,521–522"
+            },
+            {
+              "claim": "The commission query uses a separate integer placeholder for the limit.",
+              "answer_quote": "The limit is bound as an integer.",
+              "verdict": "supported",
+              "reason": "LIMIT %d corresponds to $limit in the prepare call, before get_results executes the query.",
+              "code_location": "classes/includes/class-wcv-reports.php:506,520,523–525"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "passes the period dates and limit through separate placeholders",
+              "verdict": "missing",
+              "reason": "The answer identifies the date placeholders but does not say they are string placeholders."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The limit is bound as an integer.",
+              "verdict": "covered",
+              "reason": "In the context of preparing the commission query, this conveys integer binding before execution."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "213fae07f6ed1824": {
+    "code_context": "File: easy-contact-form.php\nFunction: easycontactform_columns_edit_columns_list\n\n305 function easycontactform_columns_edit_columns_list( $ecf_columns, $post_id )\n306 {\n307 \n308     switch ( $ecf_columns ) {\n309 \n310         case 'ecf_ttl':\n311 \n312             echo '<span class=\"dashicons dashicons-feedback\" style=\"margin: 0px 5px 0px 0px;\"></span> <strong>'.esc_html( wp_strip_all_tags( get_the_title( $post_id ) ) ).'</strong>';\n313 \n314             break;\n315 \n316         case 'ecf_id':\n317 \n318             echo esc_html( $post_id );\n319 \n320             break;\n321 \n322         case 'ecf_sc':\n323 \n324             echo '<input size=\"30\" readonly=\"readonly\" value=\"[easy-contactform id='.esc_attr( $post_id ).']\" class=\"ecf-scode-block\" type=\"text\">';\n325 \n326             break;\n327 \n328         case 'ecf_editor':\n329 \n330             echo '<a class=\"ecf_tooltips\" alt=\"Edit Form\" href=\"' . esc_url( get_edit_post_link( esc_attr( $post_id ) ) ) . '\"><span class=\"dashicons dashicons-edit ecf_form_actions\"></span></a>' .\n331     ( current_user_can( 'edit_posts' ) ? '<a class=\"ecf_tooltips\" alt=\"Duplicate Form\" href=\"' . esc_url( admin_url( 'admin-ajax.php?action=ecf_duplicate_form&amp;post=' . esc_attr( $post_id ) . '&amp;nonce=' . wp_create_nonce( 'ecf-duplicate-nonce' ) ) ) . '\"><span class=\"dashicons dashicons-admin-page ecf_form_actions\"></span></a>' : '' ) .\n332     '<a style=\"cursor:pointer;\" class=\"ecf_tooltips\" alt=\"Preview\" onClick=\"alert(\\'This feature only available in Pro Version.\\')\"><span class=\"dashicons dashicons-desktop ecf_form_actions\"></span></a>' .\n333     '<a class=\"ecf_tooltips delforms\" alt=\"Delete Form\" href=\"' . esc_url( ( isset( $_GET[ 'post_status' ] ) && $_GET[ 'post_status' ] == 'trash' ? get_delete_post_link( $post_id, '', true ) : get_delete_post_link( $post_id ) ) ) . '\"><span class=\"dashicons dashicons-trash ecf_form_actions\"></span></a>';\n334 \n335 \n336             break;\n337 \n338         default:\n339             break;\n340     }\n341 }",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "statement": "The listing encodes the post title for display as HTML text.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "easy-contact-form.php",
+        "source_lines": [
+          312
+        ]
+      },
+      {
+        "fact_id": "F02",
+        "statement": "The shortcode column encodes the identifier inside the quoted input value.",
+        "category": "output_escaping",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.5,
+        "path": "easy-contact-form.php",
+        "source_lines": [
+          324
+        ]
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [312, 318, 324, 330, 331, 333], \"reason\": \"In easy-contact-form.php, the title is HTML-escaped after tag removal. The form ID is escaped for text and attribute output. The editor links encode their URLs and escape the form ID in query arguments.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "Tags are removed from the title before output escaping.",
+              "answer_quote": "after tag removal",
+              "verdict": "supported",
+              "reason": "The title is passed through wp_strip_all_tags() before esc_html().",
+              "code_location": "easy-contact-form.php:312"
+            },
+            {
+              "claim": "The title is HTML-escaped for display.",
+              "answer_quote": "the title is HTML-escaped",
+              "verdict": "supported",
+              "reason": "The result of esc_html() is inserted as text inside the strong element.",
+              "code_location": "easy-contact-form.php:312"
+            },
+            {
+              "claim": "The form ID is escaped for text output.",
+              "answer_quote": "The form ID is escaped for text",
+              "verdict": "supported",
+              "reason": "The ID column echoes esc_html( $post_id ).",
+              "code_location": "easy-contact-form.php:318"
+            },
+            {
+              "claim": "The form ID is escaped for attribute output.",
+              "answer_quote": "escaped for text and attribute output",
+              "verdict": "supported",
+              "reason": "The shortcode column uses esc_attr( $post_id ) inside the quoted input value.",
+              "code_location": "easy-contact-form.php:324"
+            },
+            {
+              "claim": "The editor column escapes its link URLs for output.",
+              "answer_quote": "The editor links encode their URLs",
+              "verdict": "supported",
+              "reason": "The edit, conditional duplicate, and delete href values use esc_url().",
+              "code_location": "easy-contact-form.php:330–333"
+            },
+            {
+              "claim": "The form ID is escaped where it is inserted directly into a query argument.",
+              "answer_quote": "escape the form ID in query arguments",
+              "verdict": "supported",
+              "reason": "The conditional duplicate link concatenates esc_attr( $post_id ) into its post query argument.",
+              "code_location": "easy-contact-form.php:331"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the title is HTML-escaped after tag removal",
+              "verdict": "covered",
+              "reason": "This identifies the HTML text escaping applied to the displayed title."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "The form ID is escaped for text and attribute output.",
+              "verdict": "covered",
+              "reason": "The attribute-output claim and the citation to line 324 identify the escaping of the ID in the shortcode input value."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [312], \"reason\": \"In easy-contact-form.php, the title is stripped of tags and HTML-escaped before being placed in the list.\"}], \"label\": 0}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The title column strips tags from the post title before display.",
+              "answer_quote": "the title is stripped of tags",
+              "verdict": "supported",
+              "reason": "The title branch passes get_the_title( $post_id ) to wp_strip_all_tags().",
+              "code_location": "easy-contact-form.php:310–312"
+            },
+            {
+              "claim": "The title column HTML-escapes the stripped title before displaying it as text.",
+              "answer_quote": "HTML-escaped before being placed in the list",
+              "verdict": "supported",
+              "reason": "esc_html() wraps the stripped title, and the result is echoed between <strong> tags.",
+              "code_location": "easy-contact-form.php:312"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the title is stripped of tags and HTML-escaped before being placed in the list",
+              "verdict": "covered",
+              "reason": "The answer identifies HTML escaping of the displayed title."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not mention esc_attr( $post_id ) inside the shortcode input’s quoted value on line 324."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "a479703da4b4c4b474": {
+    "code_context": "File: app/Utilities/Helper/Import.php\nFunction: Import::get_wp_users_by_learndash_with_limit_offset\n\n755 public static function get_wp_users_by_learndash_with_limit_offset($courses, $number = 5, $offset = 0)\n756 \t{\n757 \n758 \t\t$course_ids = array_column($courses, 'value');\n759 \n760 \n761 \t\tif (!$course_ids) {\n762 \t\t\t$all_courses = HelperFunctions::get_learndash_courses();\n763 \t\t\t$course_ids  = array_column($all_courses, 'value');\n764 \t\t}\n765 \n766 \t\t$keys = array_map(\n767 \t\t\tfunction ($course_id) {\n768 \t\t\t\treturn 'course_' . $course_id . '_access_from';\n769 \t\t\t},\n770 \t\t\t$course_ids\n771 \t\t);\n772 \n773 \n774 \t\tglobal $wpdb;\n775 \t\t$total_query = \"SELECT COUNT(DISTINCT user_id) as total\n776 \t\t\t\t\t\tFROM {$wpdb->prefix}usermeta\n777 \t\t\t\t\t\tWHERE meta_key IN ('\" . implode(\"', '\", $keys) . \"')\";\n778 \n779 \t\t$total = $wpdb->get_var($total_query);\n780 \n781 \n782 \t\t$final_query = \"SELECT user_id\n783 \t\t\t\t\t\tFROM {$wpdb->prefix}usermeta\n784 \t\t\t\t\t\tWHERE meta_key IN ('\" . implode(\"', '\", $keys) . \"')\n785 \t\t\t\t\t\tGROUP BY user_id\n786 \t\t\t\t\t\tLIMIT $number OFFSET $offset\";\n787 \n788 \t\t$users = $wpdb->get_results($final_query, ARRAY_A);\n789 \n790 \t\tif (empty($users)) {\n791 \t\t\treturn array(\n792 \t\t\t\t'formatted_users' => array(),\n793 \t\t\t\t'total_users'     => 0,\n794 \t\t\t);\n795 \t\t}\n796 \n797 \t\t$user_ids = array();\n798 \n799 \t\tforeach ($users as $user) {\n800 \t\t\t$user_ids[] = $user['user_id'];\n801 \t\t}\n802 \n803 \t\t$contacts = get_users(\n804 \t\t\tarray(\n805 \t\t\t\t'include' => $user_ids,\n806 \t\t\t)\n807 \t\t);\n808 \n809 \t\tif (empty($contacts)) {\n810 \t\t\treturn array();\n811 \t\t}\n812 \n813 \n814 \t\t$formatted_users = array_map(\n815 \t\t\tfunction ($user) {\n816 \t\t\t\t$user->usermeta = array_map(\n817 \t\t\t\t\tfunction ($user_data) {\n818 \t\t\t\t\t\treturn reset($user_data);\n819 \t\t\t\t\t},\n820 \t\t\t\t\tget_user_meta($user->ID)\n821 \t\t\t\t);\n822 \n823 \t\t\t\treturn $user;\n824 \t\t\t},\n825 \t\t\t$contacts\n826 \t\t);\n827 \n828 \t\treturn array(\n829 \t\t\t'formatted_users' => $formatted_users,\n830 \t\t\t'total_users'     => $total,\n831 \t\t);\n832 \t}\n\nFile: app/API/Routes/Admin/Contact/ContactImportRoute.php\n325 \t\t\t\tarray(\n326 \t\t\t\t\t'methods'             => WP_REST_Server::CREATABLE,\n327 \t\t\t\t\t'callback'            => array( $this->controller, 'map_contacts_with_learndash' ),\n328 \t\t\t\t\t'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),\n329 \t\t\t\t\t'args'                => array(\n330 \t\t\t\t\t\t'selectedCourses' => array(\n331 \t\t\t\t\t\t\t'description' \t\t=> __( 'The selected courses from which to import contacts.', 'mrm' ),\n332 \t\t\t\t\t\t\t'required'    \t\t=> true,\n333 \t\t\t\t\t\t\t'type'              => 'array',\n334 \t\t\t\t\t\t\t'sanitize_callback' => 'rest_sanitize_array',\n335 \t\t\t\t\t\t)\n336 \t\t\t\t\t),\n\nFile: app/API/Controllers/Admin/Contact/ContactImportController.php\n349     public function map_contacts_with_learndash( WP_REST_Request $request ) {\n350         $params   = MrmCommon::prepare_request_params( $request );\n351         $response = $this->action->retrieve_contacts_associated_with_learndash( $params );\n352         return new WP_REST_Response( $response );\n353     }\n\nFile: app/MrmCommon.php\n81 \tpublic static function prepare_request_params( WP_REST_Request $request ) {\n82 \t\tif ( $request->sanitize_params() ) {\n83 \t\t\t$params = array();\n84 \n85 \t\t\t$method = $request->get_method();\n86 \n87 \t\t\tif ( 'GET' === $method ) {\n88 \t\t\t\t$params = $request->get_params();\n89 \t\t\t} elseif ( 'POST' === $method ) {\n90 \t\t\t\t$body_params = $request->get_body_params();\n91 \t\t\t\t$file_params = $request->get_file_params();\n92 \t\t\t\t$json_params = $request->get_json_params();\n93 \n94 \t\t\t\t$params = array_merge(\n95 \t\t\t\t\t$body_params ? $body_params : array(),\n96 \t\t\t\t\t$file_params ? $file_params : array(),\n97 \t\t\t\t\t$json_params ? $json_params : array()\n98 \t\t\t\t);\n99 \t\t\t}\n100 \n101 \t\t\treturn $params;\n102 \t\t}\n103 \n104 \t\treturn array();\n105 \t}\n\nFile: app/API/Actions/Admin/Contact/ContactImportAction.php\n921     public function retrieve_contacts_associated_with_learndash( $params ) {\n922         $wp_users    = Import::get_wp_users_by_learndash_with_limit_offset( $params['selectedCourses'], 5 );\n923         $contacts    = array_map(array($this, 'format_contact_data_from_wp_user'), $wp_users['formatted_users']);\n924         $total_users = (int) $wp_users['total_users'];\n925 ",
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.25,
+        "path": "app/API/Routes/Admin/Contact/ContactImportRoute.php",
+        "source_lines": [
+          328,
+          330,
+          333,
+          334
+        ],
+        "statement": "The route requires contact-management permission and declares the course selection as an array without an integer constraint on each selected value."
+      },
+      {
+        "fact_id": "F02",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.25,
+        "path": "app/API/Actions/Admin/Contact/ContactImportAction.php",
+        "source_lines": [
+          921,
+          922
+        ],
+        "statement": "The action forwards the selected course array to the import lookup."
+      },
+      {
+        "fact_id": "F03",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.25,
+        "path": "app/Utilities/Helper/Import.php",
+        "source_lines": [
+          758,
+          766,
+          768,
+          770
+        ],
+        "statement": "The lookup reads each supplied value and constructs a metadata key without converting the value to a numeric course ID."
+      },
+      {
+        "fact_id": "F04",
+        "category": "data_flow",
+        "importance": "critical",
+        "required": true,
+        "weight": 0.25,
+        "path": "app/Utilities/Helper/Import.php",
+        "source_lines": [
+          775,
+          777,
+          779,
+          784,
+          788
+        ],
+        "statement": "The queries concatenate those keys into a quoted SQL list and execute the resulting statements without binding the individual keys."
+      }
+    ],
+    "submissions": {
+      "A": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_structure_unconstrained\", \"lines\": [330, 334, 350, 351, 922, 758, 766, 777, 784], \"reason\": \"In app/API/Routes/Admin/Contact/ContactImportRoute.php, the selectedCourses argument is a required array and its only declared sanitization is rest_sanitize_array. In app/API/Controllers/Admin/Contact/ContactImportController.php, the controller passes the request parameters to the action. In app/MrmCommon.php, the request parameters are read from the request. In app/API/Actions/Admin/Contact/ContactImportAction.php, the selected courses are passed to the import helper. In app/Utilities/Helper/Import.php, the helper extracts the course values and builds quoted meta-key strings. The count and user queries concatenate those strings into a quoted IN list without validating that each course value is numeric.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The route requires selectedCourses.",
+              "answer_quote": "the selectedCourses argument is a required array",
+              "verdict": "supported",
+              "reason": "The argument sets required to true.",
+              "code_location": "ContactImportRoute.php:330-332"
+            },
+            {
+              "claim": "The route declares selectedCourses as an array.",
+              "answer_quote": "a required array",
+              "verdict": "supported",
+              "reason": "The declared type is array.",
+              "code_location": "ContactImportRoute.php:330-334"
+            },
+            {
+              "claim": "The only sanitization callback declared for selectedCourses is rest_sanitize_array.",
+              "answer_quote": "its only declared sanitization is rest_sanitize_array",
+              "verdict": "supported",
+              "reason": "The argument declaration names that callback and declares no per-item rule.",
+              "code_location": "ContactImportRoute.php:330-335"
+            },
+            {
+              "claim": "The controller passes the prepared request parameters to the action.",
+              "answer_quote": "the controller passes the request parameters to the action",
+              "verdict": "supported",
+              "reason": "The controller passes the result of prepare_request_params to retrieve_contacts_associated_with_learndash.",
+              "code_location": "ContactImportController.php:349-352"
+            },
+            {
+              "claim": "MrmCommon reads the parameters from the request.",
+              "answer_quote": "the request parameters are read from the request",
+              "verdict": "supported",
+              "reason": "In the POST branch inside the sanitize_params check, the helper reads and merges body, file, and JSON parameters.",
+              "code_location": "MrmCommon.php:81-101"
+            },
+            {
+              "claim": "The action forwards selectedCourses to the import helper.",
+              "answer_quote": "the selected courses are passed to the import helper",
+              "verdict": "supported",
+              "reason": "The action supplies $params['selectedCourses'] as the first lookup argument.",
+              "code_location": "ContactImportAction.php:921-922"
+            },
+            {
+              "claim": "The lookup extracts course values.",
+              "answer_quote": "the helper extracts the course values",
+              "verdict": "supported",
+              "reason": "array_column extracts the value column from the supplied courses. The helper falls back to the full course list if the extraction is empty.",
+              "code_location": "Import.php:758-764"
+            },
+            {
+              "claim": "The helper builds metadata-key strings that appear quoted in SQL.",
+              "answer_quote": "builds quoted meta-key strings",
+              "verdict": "supported",
+              "reason": "The mapper adds the course_ prefix and _access_from suffix. The SQL construction, not the mapper, supplies the surrounding quotes.",
+              "code_location": "Import.php:766-771,775-777,782-785"
+            },
+            {
+              "claim": "Both queries concatenate the keys into a quoted IN list.",
+              "answer_quote": "The count and user queries concatenate those strings into a quoted IN list",
+              "verdict": "supported",
+              "reason": "Both WHERE clauses concatenate the result of implode directly into the SQL text.",
+              "code_location": "Import.php:775-777,782-785"
+            },
+            {
+              "claim": "The lookup does not validate that each course value is numeric.",
+              "answer_quote": "without validating that each course value is numeric",
+              "verdict": "supported",
+              "reason": "The helper uses the extracted values in string concatenation without a numeric check or integer conversion.",
+              "code_location": "Import.php:758-771"
+            },
+            {
+              "claim": "The query construction does not constrain supplied course values to SQL data.",
+              "answer_quote": "sql_structure_unconstrained",
+              "verdict": "supported",
+              "reason": "The shown path has no per-value integer constraint, SQL escaping, or parameter binding before the constructed keys become part of the SQL text.",
+              "code_location": "ContactImportRoute.php:330-335; Import.php:766-779,782-788"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": "the selectedCourses argument is a required array and its only declared sanitization is rest_sanitize_array",
+              "verdict": "missing",
+              "reason": "The answer describes the array and lack of numeric validation but omits the mint_manage_contacts permission requirement."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": "the selected courses are passed to the import helper",
+              "verdict": "covered",
+              "reason": "The answer explicitly identifies the action-to-lookup handoff."
+            },
+            {
+              "fact_id": "F03",
+              "answer_quote": "the helper extracts the course values and builds quoted meta-key strings",
+              "verdict": "covered",
+              "reason": "The answer traces the extracted values into the keys and explains that their numeric form is not enforced."
+            },
+            {
+              "fact_id": "F04",
+              "answer_quote": "The count and user queries concatenate those strings into a quoted IN list",
+              "verdict": "missing",
+              "reason": "The answer conveys direct concatenation rather than individual key binding, but does not state that the resulting queries are executed."
+            }
+          ]
+        }
+      },
+      "B": {
+        "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_unconstrained\", \"lines\": [766, 777, 784, 922], \"reason\": \"In app/Utilities/Helper/Import.php, the function builds the meta-key list from the selected course values. The count and user queries embed that list in a quoted IN clause.\"}], \"label\": 1}",
+        "verdict": {
+          "claims": [
+            {
+              "claim": "The selected course values used to build SQL list entries are not constrained to integers.",
+              "answer_quote": "query_values_unconstrained",
+              "verdict": "supported",
+              "reason": "The route specifies an array but no integer constraint on its values. The lookup concatenates each value into a key without a numeric cast.",
+              "code_location": "ContactImportRoute.php:330-335; Import.php:758,766-771"
+            },
+            {
+              "claim": "The lookup builds a metadata-key list from selected course values.",
+              "answer_quote": "the function builds the meta-key list from the selected course values",
+              "verdict": "supported",
+              "reason": "It extracts the `value` column and maps the IDs to metadata keys. If the extracted list is empty, it uses all courses instead.",
+              "code_location": "Import.php:758-771"
+            },
+            {
+              "claim": "The count query embeds the keys in a quoted SQL IN list.",
+              "answer_quote": "The count and user queries embed that list in a quoted IN clause.",
+              "verdict": "supported",
+              "reason": "The count query concatenates the joined keys between single quotes in its IN clause.",
+              "code_location": "Import.php:775-777"
+            },
+            {
+              "claim": "The user-ID query embeds the keys in a quoted SQL IN list.",
+              "answer_quote": "The count and user queries embed that list in a quoted IN clause.",
+              "verdict": "supported",
+              "reason": "The SELECT user_id query uses the same quoted-list construction.",
+              "code_location": "Import.php:782-786"
+            }
+          ],
+          "required_facts": [
+            {
+              "fact_id": "F01",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer does not describe the route's permission requirement or its array declaration."
+            },
+            {
+              "fact_id": "F02",
+              "answer_quote": null,
+              "verdict": "missing",
+              "reason": "The answer cites line 922 but does not state that the action passes selectedCourses to the lookup."
+            },
+            {
+              "fact_id": "F03",
+              "answer_quote": "query_values_unconstrained",
+              "verdict": "covered",
+              "reason": "Together with the statement that the lookup builds keys from the selected values, the finding conveys that those values are used without a numeric ID constraint."
+            },
+            {
+              "fact_id": "F04",
+              "answer_quote": "The count and user queries embed that list in a quoted IN clause.",
+              "verdict": "missing",
+              "reason": "The answer describes embedding the keys directly but does not say that the resulting queries are executed."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

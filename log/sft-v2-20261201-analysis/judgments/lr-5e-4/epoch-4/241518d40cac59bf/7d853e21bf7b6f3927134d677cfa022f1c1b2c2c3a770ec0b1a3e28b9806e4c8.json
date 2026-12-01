@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_00174d5e535ec3b0016b0dcca3bf1487d291c35b21120d23ec",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1339,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 422,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1761
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "A numeric check precedes question deletion.",
+        "answer_quote": "after numeric validation",
+        "verdict": "supported",
+        "reason": "The loop checks `is_numeric( $q )` and `$q > 0` after converting the submitted value with `absint`.",
+        "code_location": "includes/class-rsvp-helper.php:814-816"
+      },
+      {
+        "claim": "The question deletion uses an integer ID for its predicate.",
+        "answer_quote": "the question deletion binds an integer ID",
+        "verdict": "supported",
+        "reason": "The prepared `id = %d` predicate receives `absint( $q )`.",
+        "code_location": "includes/class-rsvp-helper.php:816"
+      },
+      {
+        "claim": "The related answer deletion also uses an integer placeholder value.",
+        "answer_quote": "The related answer deletion also receives an integer placeholder value.",
+        "verdict": "supported",
+        "reason": "The prepared `questionID = %d` predicate receives the same `absint( $q )` value.",
+        "code_location": "includes/class-rsvp-helper.php:817"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "binds an integer ID after numeric validation",
+        "verdict": "missing",
+        "reason": "The answer identifies the bound value as an integer but does not describe the loop's conversion of submitted IDs or its greater-than-zero requirement."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the question deletion binds an integer ID after numeric validation. The related answer deletion also receives an integer placeholder value.",
+        "verdict": "covered",
+        "reason": "The two sentences describe integer parameter use for both the question deletion and the corresponding answer deletion."
+      }
+    ]
+  }
+}

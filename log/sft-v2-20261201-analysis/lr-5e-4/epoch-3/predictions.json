@@ -1,0 +1,92 @@
+[
+  {
+    "id": "241518d40cac59bf",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"constrained_operation\", \"lines\": [806, 808, 814, 815, 816], \"reason\": \"In includes/class-rsvp-helper.php, the bulk delete requires the selected action and a valid nonce. Each question identifier is converted to an integer and bound as a decimal argument to the delete query.\"}], \"label\": 0}",
+    "generated_tokens": 98,
+    "stop": "eos"
+  },
+  {
+    "id": "ccae35d5f3d7042a",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [1103, 1104, 1106], \"reason\": \"In core/wpbm-functions.php, each split numeric element is passed as a separate integer argument to prepare. The function returns the prepared values joined with commas.\"}], \"label\": 0}",
+    "generated_tokens": 85,
+    "stop": "eos"
+  },
+  {
+    "id": "772559e0121cfbdb",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1720], \"reason\": \"In bold-builder.php, the dialog renders a localized submit label through HTML-text encoding.\"}], \"label\": 0}",
+    "generated_tokens": 57,
+    "stop": "eos"
+  },
+  {
+    "id": "e56f03bdef15453f",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sort_values_unconstrained\", \"lines\": [90, 91, 126, 128, 130, 134], \"reason\": \"In includes/admin/class-es-campaigns-table.php, the requested sort direction is escaped as SQL text and appended to the order clause. The requested sort field is also escaped as SQL text and appended as a column expression. The query executes the assembled order clause.\"}], \"label\": 1}",
+    "generated_tokens": 116,
+    "stop": "eos"
+  },
+  {
+    "id": "a00dbefc4170d753",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [39, 40, 66], \"reason\": \"In includes/shortcodes/class-ur-shortcode-login.php, the redirect is trimmed and passed through the redirect URL check. The login template receives the raw URL after URL escaping.\"}], \"label\": 0}",
+    "generated_tokens": 82,
+    "stop": "eos"
+  },
+  {
+    "id": "5f4ade0b5aa1e878",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1784, 1801, 1817], \"reason\": \"In core/wpbm-functions.php, the previous and next links escape the selected page number and suffix. The page links escape the computed page number and suffix.\"}], \"label\": 0}",
+    "generated_tokens": 84,
+    "stop": "eos"
+  },
+  {
+    "id": "d6a9c9f8fbbd4b03",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_value_unbound\", \"lines\": [58, 107, 110, 113], \"reason\": \"In Classes/Events/SendHeadersEvent.php, the request URL is taken from server variables and its query string is removed. The resulting path is passed to the repository lookup. In Classes/Repo/TestRepo.php, the URI is concatenated into a quoted SQL comparison without a bound parameter.\"}], \"label\": 1}",
+    "generated_tokens": 111,
+    "stop": "eos"
+  },
+  {
+    "id": "9fe22344baaba05c",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 68, 70], \"reason\": \"In Classes/Repo/TestRepo.php, the repository prepares the URI comparison with a string placeholder and passes the converted URI as a separate value.\"}], \"label\": 0}",
+    "generated_tokens": 79,
+    "stop": "eos"
+  },
+  {
+    "id": "e0b810578ad11977",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [13, 16, 19, 22], \"reason\": \"In includes/class.reviewstap-setting.php, the settings handler saves the configuration and dispatches bulk operations. It prints the return values of the customer and order bulk operations without encoding them as text.\"}], \"label\": 1}",
+    "generated_tokens": 90,
+    "stop": "eos"
+  },
+  {
+    "id": "7fed72ce94c0cf30",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [63, 78, 80], \"reason\": \"In admin/includes/class-lv-dashboard.php, the dashboard selects a tab from the query string. It writes the selected value into an element identifier and uses it to choose the included view.\"}], \"label\": 1}",
+    "generated_tokens": 84,
+    "stop": "eos"
+  },
+  {
+    "id": "b36eb894d91c6f6f",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 69], \"reason\": \"The SQL uses integer placeholders for both associated-attendee lookups and passes the identifier twice to prepare.\"}], \"label\": 0}",
+    "generated_tokens": 72,
+    "stop": "eos"
+  },
+  {
+    "id": "86fdf69445ff76dd",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [506, 520, 521, 522, 523, 525], \"reason\": \"In classes/includes/class-wcv-reports.php, the commission query supplies its date bounds and numeric limit through separate prepare arguments.\"}], \"label\": 0}",
+    "generated_tokens": 90,
+    "stop": "eos"
+  },
+  {
+    "id": "213fae07f6ed1824",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [312, 324, 330, 333], \"reason\": \"In easy-contact-form.php, the title is HTML-text encoded after tag stripping. The shortcode escapes the post identifier for a quoted attribute. The editor links are URL-encoded.\"}], \"label\": 0}",
+    "generated_tokens": 89,
+    "stop": "eos"
+  },
+  {
+    "id": "8224eb97275d62ce",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [324, 325], \"reason\": \"In admin/class-webdados-fb-open-graph-admin.php, the error notice includes the supplied error text after a line break. The text is not encoded for HTML output.\"}], \"label\": 1}",
+    "generated_tokens": 79,
+    "stop": "eos"
+  },
+  {
+    "id": "a479703da4b4c4b474",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_list_unbound\", \"lines\": [768, 777, 784, 788], \"reason\": \"In app/Utilities/Helper/Import.php, the helper builds quoted course-key strings from course identifiers. The count and user queries concatenate those strings into a quoted IN list without binding the list as values.\"}], \"label\": 1}",
+    "generated_tokens": 96,
+    "stop": "eos"
+  }
+]

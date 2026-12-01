@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_03a11d657dfcef86016b0db9867c2c87d283d5cb391109ffb6",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 960,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 338,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1298
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The query selects attendee names.",
+        "answer_quote": "selects attendee names",
+        "verdict": "supported",
+        "reason": "The SELECT list contains firstName and lastName.",
+        "code_location": "line 65"
+      },
+      {
+        "claim": "The query uses fixed table references.",
+        "answer_quote": "fixed table names",
+        "verdict": "supported",
+        "reason": "The table references come from ATTENDEES_TABLE and ASSOCIATED_ATTENDEES_TABLE, not from $id.",
+        "code_location": "lines 65–67"
+      },
+      {
+        "claim": "Both identifier comparisons use integer-constrained values.",
+        "answer_quote": "Both numeric identifiers are bound as integers.",
+        "verdict": "supported",
+        "reason": "Each comparison uses a %d placeholder, and prepare receives an argument for each.",
+        "code_location": "lines 66–69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "Both numeric identifiers are bound as integers.",
+        "verdict": "covered",
+        "reason": "This conveys integer handling for both comparison placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not say that the same $id is supplied twice or that get_results executes the prepared query."
+      }
+    ]
+  }
+}

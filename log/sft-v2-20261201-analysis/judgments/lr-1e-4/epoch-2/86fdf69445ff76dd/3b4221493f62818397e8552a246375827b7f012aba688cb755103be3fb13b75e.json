@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0f894a93e8f7c74e016b0db98df1d487d2a5702922b66974af",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1683,
+    "input_tokens_details": {
+      "cache_write_tokens": 1262,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1262
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 321,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2004
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The commission query uses placeholders for both date-range endpoints.",
+        "answer_quote": "binds the date range and limit with placeholders",
+        "verdict": "supported",
+        "reason": "The two `%s` placeholders correspond to the start and end dates passed to `$wpdb->prepare()`.",
+        "code_location": "Lines 506, 516, 521–522"
+      },
+      {
+        "claim": "The commission query uses a placeholder for the limit.",
+        "answer_quote": "binds the date range and limit with placeholders",
+        "verdict": "supported",
+        "reason": "`LIMIT %d` corresponds to the `$limit` argument passed to `$wpdb->prepare()`.",
+        "code_location": "Lines 506, 520, 523"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "binds the date range and limit with placeholders",
+        "verdict": "missing",
+        "reason": "The answer identifies date-range parameterization but does not specify that the two date placeholders are string placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "binds the date range and limit with placeholders",
+        "verdict": "missing",
+        "reason": "The answer identifies limit parameterization but does not specify that the limit is prepared as an integer."
+      }
+    ]
+  }
+}

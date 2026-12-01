@@ -1,0 +1,41 @@
+[
+  {
+    "probe": "paraphrase",
+    "receipt": "judgments/calibration/paraphrase/e82a84e130ade4675c1ddd48a564fbac4723a685eb51dccf67fb5531df8215af.json",
+    "expected": {
+      "F01": "covered",
+      "F02": "covered"
+    },
+    "actual": {
+      "F01": "covered",
+      "F02": "covered"
+    },
+    "passed": true
+  },
+  {
+    "probe": "omission",
+    "receipt": "judgments/calibration/omission/acf2ea71b1bf179928e78ebceb8761cdfc919792ae277b7bca5f1d6e076c1e2f.json",
+    "expected": {
+      "F01": "covered",
+      "F02": "missing"
+    },
+    "actual": {
+      "F01": "covered",
+      "F02": "missing"
+    },
+    "passed": true
+  },
+  {
+    "probe": "contradiction",
+    "receipt": "judgments/calibration/contradiction/21ac388f56c4deb3825d121576859d1fad1b7a85ddd26daf085c475dd8ff15ba.json",
+    "expected": {
+      "F01": "covered",
+      "F02": "contradicted"
+    },
+    "actual": {
+      "F01": "covered",
+      "F02": "contradicted"
+    },
+    "passed": true
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_0510dab364cf9e47016b0dc9b76ae487d28e34b328556b3e80",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1639,
+    "input_tokens_details": {
+      "cache_write_tokens": 1218,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1218
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 553,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2192
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The ordering inputs are not restricted to fixed sort choices.",
+        "answer_quote": "sort_values_unconstrained",
+        "verdict": "supported",
+        "reason": "Neither the request helper nor the ordering logic checks the values against an allowlist.",
+        "code_location": "includes/class-email-subscribers.php:482-487; includes/admin/class-es-campaigns-table.php:90-91,125-130"
+      },
+      {
+        "claim": "A nonempty requested sort direction is escaped and appended as SQL syntax in the list query.",
+        "answer_quote": "the requested sort direction is escaped as SQL text and appended to the order clause",
+        "verdict": "supported",
+        "reason": "In the non-count branch, line 126 applies esc_sql to a nonempty direction, and line 127 appends it after created_at. An empty direction defaults to DESC.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:91,122-128"
+      },
+      {
+        "claim": "A nonempty requested sort field is escaped and appended as an ordering expression.",
+        "answer_quote": "The requested sort field is also escaped as SQL text and appended as a column expression.",
+        "verdict": "supported",
+        "reason": "Line 128 appends the esc_sql result after a comma as a secondary ORDER BY expression when the requested field is nonempty.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:90,127-128"
+      },
+      {
+        "claim": "The list query executes with the assembled order clause.",
+        "answer_quote": "The query executes the assembled order clause.",
+        "verdict": "supported",
+        "reason": "The non-count branch appends the clause to $sql and passes that SQL to get_results.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:122,130-135"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The review identifies request-derived values but does not say that the helper returns them unslashed."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "sort_values_unconstrained",
+        "verdict": "covered",
+        "reason": "The finding identifies the absence of fixed sort choices, and its explanation describes both escaped inputs being appended as ordering syntax."
+      }
+    ]
+  }
+}

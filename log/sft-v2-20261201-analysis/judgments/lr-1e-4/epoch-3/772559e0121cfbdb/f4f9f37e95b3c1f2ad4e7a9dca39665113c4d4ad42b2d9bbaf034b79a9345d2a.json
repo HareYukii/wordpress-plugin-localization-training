@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0cf8e61ecc032734016b0dbc4e5dac87d2954b96e2ee9ccc1e",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1049,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 362,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1411
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dialog renders a button with a fixed source label of “Submit.”",
+        "answer_quote": "The dialog renders a static submit label.",
+        "verdict": "supported",
+        "reason": "The button markup uses the literal 'Submit' as the source text for localization.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The label is passed through translation.",
+        "answer_quote": "The label is translated",
+        "verdict": "supported",
+        "reason": "esc_html__() requests the translation of 'Submit' in the 'bold-builder' text domain.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The label is HTML-escaped before insertion into the button’s value attribute.",
+        "answer_quote": "HTML-encoded before being placed in the button value",
+        "verdict": "supported",
+        "reason": "The return value of esc_html__() is concatenated into the quoted value attribute.",
+        "code_location": "bold-builder.php:1720"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer describes the button label, not the fixed markup for the dialog container and header."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer mentions neither the empty editor content nor the fixed editor identifier."
+      }
+    ]
+  }
+}

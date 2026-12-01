@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0bfbcbb04ee3af2f016b0dc9ee232487d28c2b437f8766e5be",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 2425,
+    "input_tokens_details": {
+      "cache_write_tokens": 2004,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 2004
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 440,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2865
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The settings handler saves the configuration when the update flag is set and truthy.",
+        "answer_quote": "the settings handler saves the configuration",
+        "verdict": "supported",
+        "reason": "The update branch calls reviewstap_save_options(), which writes the submitted settings with update_option().",
+        "code_location": "includes/class.reviewstap-setting.php:10-13; includes/class.reviewstap-general.php:16-21"
+      },
+      {
+        "claim": "The settings handler dispatches bulk operations.",
+        "answer_quote": "dispatches bulk operations",
+        "verdict": "supported",
+        "reason": "Within the update branch, each bulk method is called only if its corresponding POST flag is set and truthy.",
+        "code_location": "includes/class.reviewstap-setting.php:15-23"
+      },
+      {
+        "claim": "The handler prints the customer and order bulk-operation results without applying text encoding at the output sites.",
+        "answer_quote": "prints the return values of the customer and order bulk operations without encoding them as text",
+        "verdict": "supported",
+        "reason": "Both conditional echo statements concatenate the method result directly with ' Sent'. Lines 13 and 16 are calls, not output sites.",
+        "code_location": "includes/class.reviewstap-setting.php:13-22"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "saves the configuration",
+        "verdict": "missing",
+        "reason": "The answer does not identify the submitted credential fields or say they are text-sanitized before storage."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The output claim concerns bulk-operation results, not the saved credentials rendered with text sanitization but no attribute encoding in the quoted value attributes on lines 34-35."
+      }
+    ]
+  }
+}

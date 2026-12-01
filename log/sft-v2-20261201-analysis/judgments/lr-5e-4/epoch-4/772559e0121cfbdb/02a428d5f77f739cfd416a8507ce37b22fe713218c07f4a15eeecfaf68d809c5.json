@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_093f7f80e9b8aa92016b0dccbac7a487d2a27e49f1c4ad3507",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1042,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 279,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1321
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dialog renders a localized Submit button label.",
+        "answer_quote": "the dialog renders a localized submit label",
+        "verdict": "supported",
+        "reason": "The button’s value is rendered from the translatable string 'Submit' in the 'bold-builder' text domain.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The label is HTML-escaped before output.",
+        "answer_quote": "through HTML text encoding",
+        "verdict": "supported",
+        "reason": "The code uses esc_html__() for the label before concatenating it into the quoted value attribute.",
+        "code_location": "bold-builder.php:1720"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the fixed markup for the dialog container and header."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the editor’s empty initial content or fixed identifier."
+      }
+    ]
+  }
+}

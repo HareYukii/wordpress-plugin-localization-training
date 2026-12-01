@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0ec27eba1843c9c8016b0db94c528487d2b4ff88bd6694a343",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1594,
+    "input_tokens_details": {
+      "cache_write_tokens": 1173,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1173
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 336,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1930
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "When a search filter is applied, the search value is escaped for LIKE.",
+        "answer_quote": "The search value is escaped for LIKE",
+        "verdict": "supported",
+        "reason": "The nonempty-search branch calls $wpdb->esc_like($search) before adding the surrounding wildcards.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:105–108"
+      },
+      {
+        "claim": "When a search filter is applied, its pattern is supplied as an argument to prepare.",
+        "answer_quote": "bound through prepare",
+        "verdict": "supported",
+        "reason": "The LIKE predicate uses a %s placeholder, and $wpdb->prepare receives the argument array containing the pattern.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:106–107, 114–117"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention that get_request returns the wp_unslash result when the request key is set."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer addresses only the search filter. It does not identify the non-count query's use of escaped request values as ORDER BY syntax without a fixed set of sort choices."
+      }
+    ]
+  }
+}

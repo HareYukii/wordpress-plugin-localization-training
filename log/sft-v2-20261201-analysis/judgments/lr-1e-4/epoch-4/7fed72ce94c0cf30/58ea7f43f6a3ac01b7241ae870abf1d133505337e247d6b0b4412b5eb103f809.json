@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_02766c2d8d6d9949016b0dbfa28e7487d2b4ffefa9256e4120",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1448,
+    "input_tokens_details": {
+      "cache_write_tokens": 1027,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1027
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 465,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1913
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dashboard reads the selected tab from the query string when supplied.",
+        "answer_quote": "the selected tab is read from the query string",
+        "verdict": "supported",
+        "reason": "The assignment uses $_GET['tab'] when set and defaults to 'pro' otherwise.",
+        "code_location": "admin/includes/class-lv-dashboard.php:63"
+      },
+      {
+        "claim": "The dashboard writes the selected value into the content container's identifier.",
+        "answer_quote": "writes the selected value into the content container identifier",
+        "verdict": "supported",
+        "reason": "The div's id attribute contains an echo of $selected.",
+        "code_location": "admin/includes/class-lv-dashboard.php:78"
+      },
+      {
+        "claim": "Output encoding is missing for the selected value.",
+        "answer_quote": "output_encoding_missing",
+        "verdict": "supported",
+        "reason": "The query value is assigned without encoding and echoed into the HTML attribute without escaping.",
+        "code_location": "admin/includes/class-lv-dashboard.php:63,78"
+      },
+      {
+        "claim": "The selected value determines the view path used for inclusion.",
+        "answer_quote": "uses it to choose the included view",
+        "verdict": "supported",
+        "reason": "The include_once path incorporates $selected between a fixed prefix and the .phtml suffix.",
+        "code_location": "admin/includes/class-lv-dashboard.php:80"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the selected tab is read from the query string",
+        "verdict": "covered",
+        "reason": "The answer identifies the query string as the source of the tab selection."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "writes the selected value into the content container identifier",
+        "verdict": "missing",
+        "reason": "The answer identifies the identifier and flags missing encoding, but does not say the id attribute is quoted."
+      }
+    ]
+  }
+}

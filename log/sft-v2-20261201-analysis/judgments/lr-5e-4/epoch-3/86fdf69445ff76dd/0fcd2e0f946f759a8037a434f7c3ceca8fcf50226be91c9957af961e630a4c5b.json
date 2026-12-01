@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_059c4f3fa8a9f25e016b0dca0b947887d284f6b1ddab9a227e",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1696,
+    "input_tokens_details": {
+      "cache_write_tokens": 1275,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1275
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 317,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2013
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The commission query supplies its date bounds as separate prepare arguments.",
+        "answer_quote": "supplies its date bounds and numeric limit through separate prepare arguments",
+        "verdict": "supported",
+        "reason": "The start and end dates are separate arguments corresponding to the two %s placeholders.",
+        "code_location": "class-wcv-reports.php:506,516,521-522"
+      },
+      {
+        "claim": "The commission query supplies its numeric limit as a separate prepare argument.",
+        "answer_quote": "numeric limit through separate prepare arguments",
+        "verdict": "supported",
+        "reason": "The $limit argument corresponds to LIMIT %d in the prepared query.",
+        "code_location": "class-wcv-reports.php:506,520-525"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "supplies its date bounds and numeric limit through separate prepare arguments",
+        "verdict": "missing",
+        "reason": "The answer identifies the date arguments but does not say they use string placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "numeric limit through separate prepare arguments",
+        "verdict": "missing",
+        "reason": "The answer identifies the limit as a prepare argument, but “numeric” does not specify integer formatting."
+      }
+    ]
+  }
+}

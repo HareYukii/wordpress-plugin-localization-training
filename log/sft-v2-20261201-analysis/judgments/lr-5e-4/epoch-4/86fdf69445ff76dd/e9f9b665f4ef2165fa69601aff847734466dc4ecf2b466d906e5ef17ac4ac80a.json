@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_027a04c6cc01b647016b0dcd2199e487d2a211b998917c90fc",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1695,
+    "input_tokens_details": {
+      "cache_write_tokens": 1274,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1274
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 314,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2009
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The commission query uses value placeholders for its date bounds.",
+        "answer_quote": "supplies its date bounds and numeric limit through value placeholders",
+        "verdict": "supported",
+        "reason": "The two %s placeholders receive the start and end dates.",
+        "code_location": "classes/includes/class-wcv-reports.php:506,516,521-522"
+      },
+      {
+        "claim": "The commission query uses a value placeholder for its numeric limit.",
+        "answer_quote": "numeric limit through value placeholders",
+        "verdict": "supported",
+        "reason": "The LIMIT clause uses %d with $limit as its argument.",
+        "code_location": "classes/includes/class-wcv-reports.php:506,520,523"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "supplies its date bounds and numeric limit through value placeholders",
+        "verdict": "missing",
+        "reason": "The answer identifies both date bounds as placeholder values but does not say they use string placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "numeric limit through value placeholders",
+        "verdict": "missing",
+        "reason": "The answer identifies a placeholder for a numeric limit but does not specify that the placeholder is integer-typed."
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "response_id": "resp_081cef4955b637a9016b0dccd6d8f487d2ad57dfcf81ffb816",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 2222,
+    "input_tokens_details": {
+      "cache_write_tokens": 1801,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1801
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 623,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2845
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The previous link escapes its selected page number.",
+        "answer_quote": "the previous and next links escape the selected page number",
+        "verdict": "supported",
+        "reason": "Both branches pass the page number to esc_attr().",
+        "code_location": "core/wpbm-functions.php:1784"
+      },
+      {
+        "claim": "The previous link escapes its suffix.",
+        "answer_quote": "the previous and next links escape the selected page number and suffix",
+        "verdict": "supported",
+        "reason": "The href emits esc_attr( $url_sufix ) after the page number.",
+        "code_location": "core/wpbm-functions.php:1784"
+      },
+      {
+        "claim": "The next link escapes its selected page number.",
+        "answer_quote": "the previous and next links escape the selected page number",
+        "verdict": "supported",
+        "reason": "Both branches pass the page number to esc_attr().",
+        "code_location": "core/wpbm-functions.php:1817"
+      },
+      {
+        "claim": "The next link escapes its suffix.",
+        "answer_quote": "the previous and next links escape the selected page number and suffix",
+        "verdict": "supported",
+        "reason": "The href emits esc_attr( $url_sufix ) after the page number.",
+        "code_location": "core/wpbm-functions.php:1817"
+      },
+      {
+        "claim": "Each rendered numbered link escapes the computed page number in its href.",
+        "answer_quote": "The page links escape their computed page number",
+        "verdict": "supported",
+        "reason": "The quoted href emits esc_attr( $pg_num ) as the page_num value.",
+        "code_location": "core/wpbm-functions.php:1801"
+      },
+      {
+        "claim": "Each rendered numbered link escapes its href suffix.",
+        "answer_quote": "The page links escape their computed page number and suffix.",
+        "verdict": "supported",
+        "reason": "The quoted href appends esc_attr( $url_sufix ).",
+        "code_location": "core/wpbm-functions.php:1801"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "The page links escape their computed page number and suffix.",
+        "verdict": "covered",
+        "reason": "The answer identifies both escaped values and cites line 1801, where they appear in the quoted href."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the separate esc_html($pg_num) output for the visible link text on line 1802."
+      }
+    ]
+  }
+}

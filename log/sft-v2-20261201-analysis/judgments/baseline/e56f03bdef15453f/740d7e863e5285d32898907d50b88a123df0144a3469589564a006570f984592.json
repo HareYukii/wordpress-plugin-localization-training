@@ -1,0 +1,88 @@
+{
+  "response_id": "resp_0b973471fd2f6efd016b0db3a4da6487d29d66e4c80f8b0211",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1797,
+    "input_tokens_details": {
+      "cache_write_tokens": 1376,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1376
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 759,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2556
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The list query interpolates $per_page directly into LIMIT.",
+        "answer_quote": "$sql .= \\\" LIMIT $per_page\\\";",
+        "verdict": "supported",
+        "reason": "In the non-count branch, LIMIT receives the argument itself, not a computed or validated value.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:122,131"
+      },
+      {
+        "claim": "The pagination arguments are interpolated directly into OFFSET.",
+        "answer_quote": "interpolated directly into the SQL string for the LIMIT and OFFSET clauses",
+        "verdict": "contradicted",
+        "reason": "OFFSET receives the result of subtraction and multiplication, not the original argument text.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:132"
+      },
+      {
+        "claim": "The function does not explicitly sanitize the pagination arguments or cast them to integers.",
+        "answer_quote": "without sanitization or casting to integers",
+        "verdict": "supported",
+        "reason": "Neither argument is explicitly validated or cast; the arithmetic for OFFSET is distinct from an integer cast.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:86,131-132"
+      },
+      {
+        "claim": "The ordering arguments pass through esc_sql when used.",
+        "answer_quote": "`$order` and `$order_by` are passed through `esc_sql()`",
+        "verdict": "supported",
+        "reason": "Both nonempty ordering values are escaped before concatenation.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:126-128"
+      },
+      {
+        "claim": "If an attacker controls $per_page, its text can alter the SQL at LIMIT.",
+        "answer_quote": "If these parameters are derived from user input",
+        "verdict": "supported",
+        "reason": "The LIMIT value is appended as SQL text after any preparation. The context does not establish actual attacker control.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:117,131-134"
+      },
+      {
+        "claim": "User control of the pagination arguments would also permit SQL injection through OFFSET.",
+        "answer_quote": "an attacker could inject SQL via the LIMIT/OFFSET clauses",
+        "verdict": "contradicted",
+        "reason": "The OFFSET expression performs arithmetic before concatenation, so it does not transmit supplied SQL text.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:132"
+      },
+      {
+        "claim": "Omitting absint or intval on pagination arguments is a common vulnerability pattern in WordPress plugins.",
+        "answer_quote": "a common vulnerability pattern in WordPress plugins",
+        "verdict": "unverified",
+        "reason": "The excerpt cannot establish prevalence across plugins.",
+        "code_location": null
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not describe get_request returning the unslashed request value."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "`$order` and `$order_by` are passed through `esc_sql()`",
+        "verdict": "missing",
+        "reason": "The answer notes escaping but does not identify the unrestricted use of request values as ORDER BY syntax."
+      }
+    ]
+  }
+}

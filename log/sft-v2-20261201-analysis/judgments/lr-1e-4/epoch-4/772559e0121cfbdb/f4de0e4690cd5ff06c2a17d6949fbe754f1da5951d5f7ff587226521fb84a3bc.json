@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0c245a4bab676771016b0dbf65682087d29b8528b449abdb0d",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1050,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 351,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1401
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dialog renders a button label with fixed source text.",
+        "answer_quote": "The dialog renders a static submit label.",
+        "verdict": "supported",
+        "reason": "The source label is the literal 'Submit'.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The label is passed through translation.",
+        "answer_quote": "The label is translated",
+        "verdict": "supported",
+        "reason": "The esc_html__ call requests a translation in the 'bold-builder' text domain.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The label is HTML-escaped before insertion into the button's value attribute.",
+        "answer_quote": "HTML-encoded before it is placed in the button value",
+        "verdict": "supported",
+        "reason": "The echoed markup concatenates the result of esc_html__ inside the quoted value attribute.",
+        "code_location": "bold-builder.php:1720"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer describes the button label, not the fixed markup for the dialog container and header."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer mentions neither the editor's empty initial content nor its fixed identifier."
+      }
+    ]
+  }
+}

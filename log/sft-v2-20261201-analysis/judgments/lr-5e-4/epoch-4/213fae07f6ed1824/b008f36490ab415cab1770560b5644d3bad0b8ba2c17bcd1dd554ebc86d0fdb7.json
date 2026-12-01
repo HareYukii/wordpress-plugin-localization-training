@@ -1,0 +1,46 @@
+{
+  "response_id": "resp_0d8c0b6f56ac42f0016b0dcd2b493487d28d91ef19481527a6",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1371,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 247,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1618
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The shortcode column escapes the form identifier for output inside the input's quoted value attribute.",
+        "answer_quote": "the form identifier is encoded for a quoted attribute inside the shortcode value",
+        "verdict": "supported",
+        "reason": "The `ecf_sc` branch applies `esc_attr( $post_id )` before inserting the identifier into the shortcode in the quoted `value` attribute.",
+        "code_location": "easy-contact-form.php:322–324"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the HTML text escaping applied to the post title on line 312."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the form identifier is encoded for a quoted attribute inside the shortcode value",
+        "verdict": "covered",
+        "reason": "The answer identifies the escaped identifier and its quoted attribute context in the shortcode column."
+      }
+    ]
+  }
+}

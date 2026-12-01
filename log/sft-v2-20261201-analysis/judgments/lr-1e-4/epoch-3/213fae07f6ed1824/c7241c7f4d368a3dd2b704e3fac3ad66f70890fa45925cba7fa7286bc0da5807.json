@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0ca38fab97691a48016b0dbca8bcd487d2be26b2328e789b62",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1374,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 304,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1678
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The title column strips tags from the post title before display.",
+        "answer_quote": "the title is stripped of tags",
+        "verdict": "supported",
+        "reason": "wp_strip_all_tags() wraps get_the_title( $post_id ).",
+        "code_location": "easy-contact-form.php:312"
+      },
+      {
+        "claim": "The title column HTML-encodes the stripped title before displaying it as text.",
+        "answer_quote": "HTML-encoded before being placed in the list",
+        "verdict": "supported",
+        "reason": "esc_html() wraps the stripped title before it is echoed between the strong tags.",
+        "code_location": "easy-contact-form.php:312"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the title is stripped of tags and HTML-encoded before being placed in the list",
+        "verdict": "covered",
+        "reason": "The answer explicitly identifies HTML encoding of the title for list display."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention esc_attr( $post_id ) inside the shortcode input’s quoted value on line 324."
+      }
+    ]
+  }
+}

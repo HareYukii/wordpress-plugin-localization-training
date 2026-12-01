@@ -1,0 +1,88 @@
+{
+  "response_id": "resp_00636e727abacbb2016b0db41a112087d28b653c58f88bdcfd",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1224,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 742,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1966
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The query concatenates table names supplied by constants.",
+        "answer_quote": "string concatenation for table names (`ATTENDEES_TABLE`, `ASSOCIATED_ATTENDEES_TABLE`)",
+        "verdict": "supported",
+        "reason": "The concatenation operator inserts both constant references into the SQL string.",
+        "code_location": "includes/class-rsvp-helper.php:65-67"
+      },
+      {
+        "claim": "Both association comparisons use integer placeholders.",
+        "answer_quote": "WHERE associatedAttendeeID = %d)",
+        "verdict": "supported",
+        "reason": "The quoted SQL uses `%d` for the associatedAttendeeID comparison on line 66 and the attendeeID comparison on line 67.",
+        "code_location": "includes/class-rsvp-helper.php:66-67"
+      },
+      {
+        "claim": "The function supplies `$id` twice to `$wpdb->prepare`.",
+        "answer_quote": "$wpdb->prepare( $sql, $id, $id )",
+        "verdict": "supported",
+        "reason": "The two arguments after the SQL string are both `$id`.",
+        "code_location": "includes/class-rsvp-helper.php:69"
+      },
+      {
+        "claim": "The function executes the prepared query.",
+        "answer_quote": "$wpdb->get_results( $wpdb->prepare( $sql, $id, $id ) )",
+        "verdict": "supported",
+        "reason": "The return value of `prepare` is passed directly to `get_results`.",
+        "code_location": "includes/class-rsvp-helper.php:69"
+      },
+      {
+        "claim": "Preparation formats `$id` as an integer in the SQL.",
+        "answer_quote": "the `%d` placeholder, which casts the value to an integer",
+        "verdict": "supported",
+        "reason": "Each `$id` argument corresponds to a `%d` conversion in the query.",
+        "code_location": "includes/class-rsvp-helper.php:66-69"
+      },
+      {
+        "claim": "The table-name constants are generally trusted in this context.",
+        "answer_quote": "which are generally trusted in this context",
+        "verdict": "unverified",
+        "reason": "The snippet references the constants but does not show how their values are defined.",
+        "code_location": null
+      },
+      {
+        "claim": "The query constrains `$id` against SQL injection.",
+        "answer_quote": "the user input is demonstrably constrained against SQL injection",
+        "verdict": "supported",
+        "reason": "Both uses of the identifier are integer substitutions, not direct concatenations of its text.",
+        "code_location": "includes/class-rsvp-helper.php:66-69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "WHERE attendeeID = %d)",
+        "verdict": "covered",
+        "reason": "The candidate quotes both SQL comparisons, each ending in `= %d`."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "$wpdb->get_results( $wpdb->prepare( $sql, $id, $id ) )",
+        "verdict": "covered",
+        "reason": "The quoted call shows the repeated identifier and execution of the prepared SQL."
+      }
+    ]
+  }
+}

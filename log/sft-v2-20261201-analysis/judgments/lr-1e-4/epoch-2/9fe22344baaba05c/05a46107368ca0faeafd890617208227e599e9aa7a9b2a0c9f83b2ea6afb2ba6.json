@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_04791f2a547b3335016b0db96b13c087d2a2f52942f54732f7",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1118,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 404,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1522
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The URI is constrained to a query value.",
+        "answer_quote": "query_values_constrained",
+        "verdict": "supported",
+        "reason": "The SQL template contains `%s`, and the URI is supplied separately as its argument.",
+        "code_location": "Classes/Repo/TestRepo.php:66-69"
+      },
+      {
+        "claim": "The URI is converted into a percent placeholder.",
+        "answer_quote": "The URI is converted to a percent placeholder",
+        "verdict": "contradicted",
+        "reason": "Line 65 replaces any `*` characters with literal `%` characters in the value. The placeholder is `%s` in the SQL template, not the URI.",
+        "code_location": "Classes/Repo/TestRepo.php:65-68"
+      },
+      {
+        "claim": "The URI is passed as a single value during query preparation.",
+        "answer_quote": "passed as a single value to the query builder",
+        "verdict": "supported",
+        "reason": "The second argument to `$wpdb->prepare` is a one-element array containing `$uri`.",
+        "code_location": "Classes/Repo/TestRepo.php:66-69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "passed as a single value to the query builder",
+        "verdict": "covered",
+        "reason": "The answer identifies the URI as a separately supplied query value, despite misdescribing the percent replacement."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer cites line 70 but does not say that `$wpdb->get_results` executes the prepared SQL."
+      }
+    ]
+  }
+}

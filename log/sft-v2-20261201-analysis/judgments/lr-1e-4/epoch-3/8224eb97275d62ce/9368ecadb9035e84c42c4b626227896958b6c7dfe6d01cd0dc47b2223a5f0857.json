@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_03de7c106ced23b1016b0dbcaf928887d2a1a1878e27b7a768",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1959,
+    "input_tokens_details": {
+      "cache_write_tokens": 1538,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1538
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 374,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2333
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The error message comes from a query parameter.",
+        "answer_quote": "the query error message",
+        "verdict": "supported",
+        "reason": "The code reads `$_GET['wd_fb_og_error']` when it is set.",
+        "code_location": "line 324"
+      },
+      {
+        "claim": "The admin error notice outputs the message after a line break.",
+        "answer_quote": "In the admin error notice, the plugin outputs the query error message after a line break",
+        "verdict": "supported",
+        "reason": "In the error branch, the conditional echo prefixes the message with `<br/>` inside the notice paragraph.",
+        "code_location": "lines 317–325"
+      },
+      {
+        "claim": "The message is output without HTML text encoding.",
+        "answer_quote": "without encoding it",
+        "verdict": "supported",
+        "reason": "The echo concatenates the query value directly, with no HTML escaping.",
+        "code_location": "line 324"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "In the admin error notice, the plugin outputs the query error message",
+        "verdict": "covered",
+        "reason": "The answer identifies the query as the source of the notice message."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "outputs the query error message after a line break without encoding it",
+        "verdict": "covered",
+        "reason": "This describes the unescaped text output after the line break in the notice body."
+      }
+    ]
+  }
+}

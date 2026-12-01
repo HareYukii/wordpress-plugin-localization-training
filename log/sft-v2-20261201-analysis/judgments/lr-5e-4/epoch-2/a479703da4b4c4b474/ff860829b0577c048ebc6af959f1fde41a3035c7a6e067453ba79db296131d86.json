@@ -1,0 +1,128 @@
+{
+  "response_id": "resp_0c8eaa29d021fd66016b0dc710afd887d2b1674c829108880c",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 2570,
+    "input_tokens_details": {
+      "cache_write_tokens": 2149,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 2149
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 1179,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 3749
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The route requires selectedCourses.",
+        "answer_quote": "the selectedCourses argument is a required array",
+        "verdict": "supported",
+        "reason": "The argument sets required to true.",
+        "code_location": "ContactImportRoute.php:330-332"
+      },
+      {
+        "claim": "The route declares selectedCourses as an array.",
+        "answer_quote": "a required array",
+        "verdict": "supported",
+        "reason": "The declared type is array.",
+        "code_location": "ContactImportRoute.php:330-334"
+      },
+      {
+        "claim": "The only sanitization callback declared for selectedCourses is rest_sanitize_array.",
+        "answer_quote": "its only declared sanitization is rest_sanitize_array",
+        "verdict": "supported",
+        "reason": "The argument declaration names that callback and declares no per-item rule.",
+        "code_location": "ContactImportRoute.php:330-335"
+      },
+      {
+        "claim": "The controller passes the prepared request parameters to the action.",
+        "answer_quote": "the controller passes the request parameters to the action",
+        "verdict": "supported",
+        "reason": "The controller passes the result of prepare_request_params to retrieve_contacts_associated_with_learndash.",
+        "code_location": "ContactImportController.php:349-352"
+      },
+      {
+        "claim": "MrmCommon reads the parameters from the request.",
+        "answer_quote": "the request parameters are read from the request",
+        "verdict": "supported",
+        "reason": "In the POST branch inside the sanitize_params check, the helper reads and merges body, file, and JSON parameters.",
+        "code_location": "MrmCommon.php:81-101"
+      },
+      {
+        "claim": "The action forwards selectedCourses to the import helper.",
+        "answer_quote": "the selected courses are passed to the import helper",
+        "verdict": "supported",
+        "reason": "The action supplies $params['selectedCourses'] as the first lookup argument.",
+        "code_location": "ContactImportAction.php:921-922"
+      },
+      {
+        "claim": "The lookup extracts course values.",
+        "answer_quote": "the helper extracts the course values",
+        "verdict": "supported",
+        "reason": "array_column extracts the value column from the supplied courses. The helper falls back to the full course list if the extraction is empty.",
+        "code_location": "Import.php:758-764"
+      },
+      {
+        "claim": "The helper builds metadata-key strings that appear quoted in SQL.",
+        "answer_quote": "builds quoted meta-key strings",
+        "verdict": "supported",
+        "reason": "The mapper adds the course_ prefix and _access_from suffix. The SQL construction, not the mapper, supplies the surrounding quotes.",
+        "code_location": "Import.php:766-771,775-777,782-785"
+      },
+      {
+        "claim": "Both queries concatenate the keys into a quoted IN list.",
+        "answer_quote": "The count and user queries concatenate those strings into a quoted IN list",
+        "verdict": "supported",
+        "reason": "Both WHERE clauses concatenate the result of implode directly into the SQL text.",
+        "code_location": "Import.php:775-777,782-785"
+      },
+      {
+        "claim": "The lookup does not validate that each course value is numeric.",
+        "answer_quote": "without validating that each course value is numeric",
+        "verdict": "supported",
+        "reason": "The helper uses the extracted values in string concatenation without a numeric check or integer conversion.",
+        "code_location": "Import.php:758-771"
+      },
+      {
+        "claim": "The query construction does not constrain supplied course values to SQL data.",
+        "answer_quote": "sql_structure_unconstrained",
+        "verdict": "supported",
+        "reason": "The shown path has no per-value integer constraint, SQL escaping, or parameter binding before the constructed keys become part of the SQL text.",
+        "code_location": "ContactImportRoute.php:330-335; Import.php:766-779,782-788"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the selectedCourses argument is a required array and its only declared sanitization is rest_sanitize_array",
+        "verdict": "missing",
+        "reason": "The answer describes the array and lack of numeric validation but omits the mint_manage_contacts permission requirement."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the selected courses are passed to the import helper",
+        "verdict": "covered",
+        "reason": "The answer explicitly identifies the action-to-lookup handoff."
+      },
+      {
+        "fact_id": "F03",
+        "answer_quote": "the helper extracts the course values and builds quoted meta-key strings",
+        "verdict": "covered",
+        "reason": "The answer traces the extracted values into the keys and explains that their numeric form is not enforced."
+      },
+      {
+        "fact_id": "F04",
+        "answer_quote": "The count and user queries concatenate those strings into a quoted IN list",
+        "verdict": "missing",
+        "reason": "The answer conveys direct concatenation rather than individual key binding, but does not state that the resulting queries are executed."
+      }
+    ]
+  }
+}

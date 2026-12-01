@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0dce98897d18a4ac016b0dccf62ae887d2b1c88ab919f417fb",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1121,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 382,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1503
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The repository prepares the URI comparison with a string placeholder.",
+        "answer_quote": "prepares the URI comparison with a string placeholder",
+        "verdict": "supported",
+        "reason": "The SQL passed to `$wpdb->prepare` compares `test_uri` against `'%s'`.",
+        "code_location": "Classes/Repo/TestRepo.php:66-67"
+      },
+      {
+        "claim": "The URI is converted before being supplied to the query.",
+        "answer_quote": "the converted URI",
+        "verdict": "supported",
+        "reason": "`str_replace` replaces any `*` with `%` before the prepare call.",
+        "code_location": "Classes/Repo/TestRepo.php:65-68"
+      },
+      {
+        "claim": "The repository supplies the URI as a separate query value.",
+        "answer_quote": "passes the converted URI as a separate value",
+        "verdict": "supported",
+        "reason": "`[ $uri ]` is passed separately from the SQL template.",
+        "code_location": "Classes/Repo/TestRepo.php:66-69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "with a string placeholder and passes the converted URI as a separate value",
+        "verdict": "covered",
+        "reason": "The answer explicitly identifies both the placeholder and the separate URI argument."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer cites line 70 but does not state that `$wpdb->get_results` executes the prepared query."
+      }
+    ]
+  }
+}

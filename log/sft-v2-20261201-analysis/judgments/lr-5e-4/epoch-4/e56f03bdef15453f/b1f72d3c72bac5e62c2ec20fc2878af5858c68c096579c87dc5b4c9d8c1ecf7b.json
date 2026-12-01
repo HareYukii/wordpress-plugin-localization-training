@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_0d8a66057c1a1583016b0dccc1813887d2aaa9a75b44e75bba",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1621,
+    "input_tokens_details": {
+      "cache_write_tokens": 1200,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1200
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 541,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2162
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The sort field comes from the request.",
+        "answer_quote": "the requested sort field",
+        "verdict": "supported",
+        "reason": "The function reads `orderby` through `get_request`, which reads from `$_REQUEST`.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:90; includes/class-email-subscribers.php:482-487"
+      },
+      {
+        "claim": "The function escapes the sort field as SQL text before using it.",
+        "answer_quote": "escaped as SQL text",
+        "verdict": "supported",
+        "reason": "The expression that uses `$order_by` calls `esc_sql( $order_by )`.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:128"
+      },
+      {
+        "claim": "The requested sort field is appended to the ORDER BY clause.",
+        "answer_quote": "appended to the ORDER BY clause",
+        "verdict": "supported",
+        "reason": "For non-count queries with a nonempty `orderby`, the function appends the escaped field as a secondary sort key after `created_at`.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:122-130"
+      },
+      {
+        "claim": "The function does not check the requested sort field against an allowed column list.",
+        "answer_quote": "does not compare it against an allowed column list",
+        "verdict": "supported",
+        "reason": "The only check on `$order_by` before it is used is whether it is nonempty.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:90,128"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention that `get_request` returns the unslashed value when the request key is set."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the requested sort field is escaped as SQL text and appended to the ORDER BY clause. The function does not compare it against an allowed column list.",
+        "verdict": "missing",
+        "reason": "The answer covers `orderby` but omits `order`: the requested direction is also escaped and used as SQL syntax without restriction to `ASC` or `DESC`."
+      }
+    ]
+  }
+}

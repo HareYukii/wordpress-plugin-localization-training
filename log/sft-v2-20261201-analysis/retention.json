@@ -1,0 +1,47 @@
+{
+  "candidate": "lr-5e-4/epoch-2",
+  "scores": {
+    "file_recall": 0.390625,
+    "wisp_changed_file_recall": 0.11015625,
+    "oracle_function_recall": 0.6197916666666666,
+    "end_to_end_recall": 0.3125,
+    "patched_flag_rate": 0.03571428571428571,
+    "patched_support": 28,
+    "positive_releases": 16,
+    "wisp_releases": 16,
+    "by_confidence": {
+      "HIGH": {
+        "support": 0,
+        "oracle_recall": null,
+        "end_to_end_recall": null
+      },
+      "MEDIUM": {
+        "support": 27,
+        "oracle_recall": 0.4444444444444444,
+        "end_to_end_recall": 0.18518518518518517
+      }
+    }
+  },
+  "stage_one": {
+    "file_recall": 0.515625,
+    "wisp_changed_file_recall": 0.08411458333333333,
+    "oracle_function_recall": 0.6197916666666666,
+    "end_to_end_recall": 0.46354166666666663,
+    "patched_flag_rate": 0.14285714285714285,
+    "patched_support": 28,
+    "positive_releases": 16,
+    "wisp_releases": 16,
+    "by_confidence": {
+      "HIGH": {
+        "support": 0,
+        "oracle_recall": null,
+        "end_to_end_recall": null
+      },
+      "MEDIUM": {
+        "support": 27,
+        "oracle_recall": 0.4444444444444444,
+        "end_to_end_recall": 0.3333333333333333
+      }
+    }
+  }
+}

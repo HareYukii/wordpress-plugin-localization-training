@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_00e0565e18d722f6016b0db9539f9887d2a39f69601c339166",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1576,
+    "input_tokens_details": {
+      "cache_write_tokens": 1155,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1155
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 315,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1891
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "When the login-form template is requested, it receives a redirect argument.",
+        "answer_quote": "The login form receives the redirect value",
+        "verdict": "supported",
+        "reason": "The template call supplies a `redirect` argument derived from `$redirect_url`.",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:62-68"
+      },
+      {
+        "claim": "The redirect value is URL-encoded before it is passed to the login-form template.",
+        "answer_quote": "after URL encoding",
+        "verdict": "contradicted",
+        "reason": "The operation at the template call is `esc_url_raw()`, which sanitizes a URL rather than URL-encoding it.",
+        "code_location": "includes/shortcodes/class-ur-shortcode-login.php:66"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the `user_registration_logged_in_message` filter."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention that `wp_kses_post()` limits the filtered message to permitted post HTML before output."
+      }
+    ]
+  }
+}

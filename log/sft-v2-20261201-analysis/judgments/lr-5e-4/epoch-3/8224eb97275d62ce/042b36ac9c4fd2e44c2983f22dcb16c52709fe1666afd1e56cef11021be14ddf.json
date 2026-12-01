@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0173225712793d01016b0dca1d608c87d2bf0ef5dbd74bb6cb",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1976,
+    "input_tokens_details": {
+      "cache_write_tokens": 1555,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1555
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 354,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2330
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The error notice displays the supplied error text after a line break when that text is present.",
+        "answer_quote": "the error notice includes the supplied error text after a line break",
+        "verdict": "supported",
+        "reason": "In the error branch, the `isset` check guards an echo that places `<br/>` immediately before the supplied value.",
+        "code_location": "admin/class-webdados-fb-open-graph-admin.php:317-324"
+      },
+      {
+        "claim": "The supplied error text is not encoded for HTML output.",
+        "answer_quote": "The text is not encoded for HTML output.",
+        "verdict": "supported",
+        "reason": "The echo concatenates `$_GET['wd_fb_og_error']` directly into paragraph content without HTML escaping.",
+        "code_location": "admin/class-webdados-fb-open-graph-admin.php:322-325"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "supplied error text",
+        "verdict": "missing",
+        "reason": "The answer identifies the text as supplied but does not say it comes from a query parameter."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "the error notice includes the supplied error text after a line break. The text is not encoded for HTML output.",
+        "verdict": "covered",
+        "reason": "The answer describes the value being output as unencoded HTML text in the body of the notice."
+      }
+    ]
+  }
+}

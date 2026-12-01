@@ -1,0 +1,92 @@
+[
+  {
+    "id": "241518d40cac59bf",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [814, 815, 816, 817], \"reason\": \"The handler maps the selected question IDs to integers, requires each value to be positive, and binds the integer to the delete query.\"}], \"label\": 0}",
+    "generated_tokens": 81,
+    "stop": "eos"
+  },
+  {
+    "id": "ccae35d5f3d7042a",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"output_constrained\", \"lines\": [1100, 1103, 1104, 1106], \"reason\": \"The function splits the input on commas and formats each part as an integer.\"}], \"label\": 0}",
+    "generated_tokens": 73,
+    "stop": "eos"
+  },
+  {
+    "id": "772559e0121cfbdb",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1720], \"reason\": \"The dialog renders a static submit label. The label is translated and HTML-encoded before being placed in the button value.\"}], \"label\": 0}",
+    "generated_tokens": 63,
+    "stop": "eos"
+  },
+  {
+    "id": "e56f03bdef15453f",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_value_unbound\", \"lines\": [131, 132], \"reason\": \"In includes/admin/class-es-campaigns-table.php, the pagination values are concatenated into the SQL string without placeholders.\"}], \"label\": 1}",
+    "generated_tokens": 68,
+    "stop": "eos"
+  },
+  {
+    "id": "a00dbefc4170d753",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [66, 69, 71], \"reason\": \"In includes/shortcodes/class-ur-shortcode-login.php, the login template receives the redirect value after raw URL encoding. The rendered form is captured and printed without a final HTML encoding pass.\"}], \"label\": 1}",
+    "generated_tokens": 86,
+    "stop": "eos"
+  },
+  {
+    "id": "5f4ade0b5aa1e878",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [1784, 1801, 1817], \"reason\": \"In core/wpbm-functions.php, the pagination links encode the page values and the supplied suffix with attribute encoding.\"}], \"label\": 0}",
+    "generated_tokens": 75,
+    "stop": "eos"
+  },
+  {
+    "id": "d6a9c9f8fbbd4b03",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_value_unbound\", \"lines\": [107, 110, 113, 58], \"reason\": \"The event derives the lookup path from the request URI, removes the query string, and passes it to the repository.\"}, {\"type\": \"data_flow\", \"finding\": \"sql_value_unbound\", \"lines\": [58], \"reason\": \"The repository places the received path directly inside a quoted SQL string without binding or escaping it.\"}], \"label\": 1}",
+    "generated_tokens": 123,
+    "stop": "eos"
+  },
+  {
+    "id": "9fe22344baaba05c",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 68, 70], \"reason\": \"In Classes/Repo/TestRepo.php, the URI is converted to a percent placeholder and passed as a bound value to the query.\"}], \"label\": 0}",
+    "generated_tokens": 81,
+    "stop": "eos"
+  },
+  {
+    "id": "e0b810578ad11977",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [17, 18], \"reason\": \"In includes/class.reviewstap-general.php, the settings handler stores the submitted API and secret keys after applying text-field sanitization.\"}], \"label\": 0}",
+    "generated_tokens": 68,
+    "stop": "eos"
+  },
+  {
+    "id": "7fed72ce94c0cf30",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [63, 78, 80], \"reason\": \"In admin/includes/class-lv-dashboard.php, the selected tab is read from the query string. The dashboard writes it into the content container identifier and uses it to choose the included view.\"}], \"label\": 1}",
+    "generated_tokens": 84,
+    "stop": "eos"
+  },
+  {
+    "id": "b36eb894d91c6f6f",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_constrained\", \"lines\": [65, 66, 67, 69], \"reason\": \"The query selects attendee names from fixed table names. Both association identifiers use integer placeholders.\"}], \"label\": 0}",
+    "generated_tokens": 68,
+    "stop": "eos"
+  },
+  {
+    "id": "86fdf69445ff76dd",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"sql_unconstrained_values\", \"lines\": [531, 550, 553], \"reason\": \"The report selects vendor identifiers from the commission table. The shop-name lookup builds its user identifier list by joining those identifiers with commas, without a numeric placeholder.\"}], \"label\": 1}",
+    "generated_tokens": 82,
+    "stop": "eos"
+  },
+  {
+    "id": "213fae07f6ed1824",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoded\", \"lines\": [312], \"reason\": \"In easy-contact-form.php, the title is stripped of tags and HTML-encoded before being placed in the list.\"}], \"label\": 0}",
+    "generated_tokens": 61,
+    "stop": "eos"
+  },
+  {
+    "id": "8224eb97275d62ce",
+    "answer": "{\"evidence\": [{\"type\": \"output_escaping\", \"finding\": \"output_encoding_missing\", \"lines\": [324], \"reason\": \"In the admin error notice, the plugin outputs the query error message after a line break without encoding it.\"}], \"label\": 1}",
+    "generated_tokens": 61,
+    "stop": "eos"
+  },
+  {
+    "id": "a479703da4b4c4b474",
+    "answer": "{\"evidence\": [{\"type\": \"data_flow\", \"finding\": \"query_values_unconstrained\", \"lines\": [766, 777, 784, 922], \"reason\": \"In app/Utilities/Helper/Import.php, the function builds the meta-key list from the selected course values. The count and user queries embed that list in a quoted IN clause.\"}], \"label\": 1}",
+    "generated_tokens": 93,
+    "stop": "eos"
+  }
+]

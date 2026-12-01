@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_052aa4d8da2993a7016b0db97bf93c87d288358f1fbefa5869",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1438,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 480,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1918
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dashboard uses the tab query parameter to select the tab when the parameter is set.",
+        "answer_quote": "The selected tab is read from the query string",
+        "verdict": "supported",
+        "reason": "Line 63 assigns $_GET['tab'] to $selected when set and defaults to \"pro\" otherwise.",
+        "code_location": "admin/includes/class-lv-dashboard.php:63"
+      },
+      {
+        "claim": "The dashboard echoes the selected tab into the container's id attribute.",
+        "answer_quote": "echoed into the container id",
+        "verdict": "supported",
+        "reason": "The div's double-quoted id attribute contains an echo of $selected.",
+        "code_location": "admin/includes/class-lv-dashboard.php:78"
+      },
+      {
+        "claim": "The selected tab lacks output encoding at the id attribute.",
+        "answer_quote": "output_encoding_missing",
+        "verdict": "supported",
+        "reason": "The echo writes $selected directly, without attribute escaping.",
+        "code_location": "admin/includes/class-lv-dashboard.php:78"
+      },
+      {
+        "claim": "The selected tab is concatenated into the template path used by include_once.",
+        "answer_quote": "The same value is also concatenated into the included template path.",
+        "verdict": "supported",
+        "reason": "The include_once expression concatenates $selected between the tab template prefix and the .phtml suffix.",
+        "code_location": "admin/includes/class-lv-dashboard.php:80"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "The selected tab is read from the query string",
+        "verdict": "covered",
+        "reason": "The answer identifies the query string as the source of the tab selection."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "echoed into the container id",
+        "verdict": "covered",
+        "reason": "Together with the missing-encoding finding, this identifies the direct write into the container's id attribute at line 78."
+      }
+    ]
+  }
+}

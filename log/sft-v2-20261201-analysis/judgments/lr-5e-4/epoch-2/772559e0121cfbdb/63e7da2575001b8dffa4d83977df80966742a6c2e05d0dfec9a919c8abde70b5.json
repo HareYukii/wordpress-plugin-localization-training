@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_0dd289f772fb2e30016b0dc6a1c23887d2901c9a2290ea4608",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1054,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 428,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1482
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The dialog renders a button labeled Submit.",
+        "answer_quote": "the dialog renders a submit button",
+        "verdict": "supported",
+        "reason": "The dialog emits an input of type button with 'Submit' as the source text for its label.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The button label is translated.",
+        "answer_quote": "The button label is translated",
+        "verdict": "supported",
+        "reason": "esc_html__ requests the translation of 'Submit' in the 'bold-builder' text domain.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The button label is HTML-encoded before output.",
+        "answer_quote": "HTML-encoded before being placed",
+        "verdict": "supported",
+        "reason": "esc_html__ returns HTML-escaped text before the echo emits the markup.",
+        "code_location": "bold-builder.php:1720"
+      },
+      {
+        "claim": "The button label is placed in the value attribute.",
+        "answer_quote": "placed in the value attribute",
+        "verdict": "supported",
+        "reason": "The expression is concatenated between the opening and closing quotes of the input's value attribute.",
+        "code_location": "bold-builder.php:1720"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer discusses the button, not the fixed markup for the dialog container and header."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the empty initial content or the fixed 'bt_bb_tinymce' editor identifier."
+      }
+    ]
+  }
+}

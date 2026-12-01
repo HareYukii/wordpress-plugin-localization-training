@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_013f01589491825d016b0dc99b193487d2b2833d9b1729fa62",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1350,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 484,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1834
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "Bulk deletion requires the selected action to be delete.",
+        "answer_quote": "the bulk delete requires the selected action",
+        "verdict": "supported",
+        "reason": "The deletion branch requires `'delete' === $rsvp_bulk_action`.",
+        "code_location": "includes/class-rsvp-helper.php:798–806"
+      },
+      {
+        "claim": "Bulk deletion requires a valid nonce.",
+        "answer_quote": "a valid nonce",
+        "verdict": "supported",
+        "reason": "A missing nonce or failed verification stops execution before either deletion.",
+        "code_location": "includes/class-rsvp-helper.php:808–810"
+      },
+      {
+        "claim": "Each submitted question identifier is converted to an integer.",
+        "answer_quote": "Each question identifier is converted to an integer",
+        "verdict": "supported",
+        "reason": "The loop applies `absint` to every element of the submitted `q` array.",
+        "code_location": "includes/class-rsvp-helper.php:814"
+      },
+      {
+        "claim": "Every converted question identifier is bound as a decimal argument to the delete query.",
+        "answer_quote": "Each question identifier is converted to an integer and bound as a decimal argument to the delete query.",
+        "verdict": "contradicted",
+        "reason": "The query uses `%d`, but a converted value of zero fails the positive-value check and is never passed to the query.",
+        "code_location": "includes/class-rsvp-helper.php:815–817"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "Each question identifier is converted to an integer",
+        "verdict": "missing",
+        "reason": "The answer describes conversion but omits the requirement that the converted value be greater than zero."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "bound as a decimal argument to the delete query",
+        "verdict": "missing",
+        "reason": "The answer describes one delete query, not the use of `%d` in both the question and attendee-answer deletion predicates."
+      }
+    ]
+  }
+}

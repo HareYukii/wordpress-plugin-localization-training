@@ -1,0 +1,53 @@
+{
+  "response_id": "resp_0901250920165b45016b0dc68da6cc87d2a31c672d1a7ad28b",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1337,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 314,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1651
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The bulk-delete loop converts the selected question IDs to integers.",
+        "answer_quote": "the selected question identifiers are converted to integers",
+        "verdict": "supported",
+        "reason": "The loop applies absint to each submitted ID using array_map.",
+        "code_location": "includes/class-rsvp-helper.php:814"
+      },
+      {
+        "claim": "Both DELETE statements use a decimal integer placeholder for the question ID.",
+        "answer_quote": "The delete statements bind the identifier through a decimal placeholder.",
+        "verdict": "supported",
+        "reason": "Both prepare calls use %d for the predicate value and supply absint($q) as its argument.",
+        "code_location": "includes/class-rsvp-helper.php:816–817"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the selected question identifiers are converted to integers",
+        "verdict": "missing",
+        "reason": "The answer mentions conversion but omits the $q > 0 check that gates both deletions."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The delete statements bind the identifier through a decimal placeholder.",
+        "verdict": "covered",
+        "reason": "The plural wording conveys that both deletion predicates use an integer placeholder for the ID."
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_048de08dbfd8aef8016b0dc6aa585487d2a06f8a5f7fee0aa7",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1622,
+    "input_tokens_details": {
+      "cache_write_tokens": 1201,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1201
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 528,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2150
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The sort field comes from the request.",
+        "answer_quote": "the sort field comes from the request",
+        "verdict": "supported",
+        "reason": "The method reads `orderby` through `get_request()`, which reads the corresponding `$_REQUEST` entry when present.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:90; includes/class-email-subscribers.php:482-487"
+      },
+      {
+        "claim": "The requested sort field undergoes string escaping during clause construction.",
+        "answer_quote": "The sort clause is escaped as a string",
+        "verdict": "supported",
+        "reason": "`esc_sql()` is applied to the nonempty field before concatenation, not to the assembled clause as a whole.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:128"
+      },
+      {
+        "claim": "The constructed sort clause is appended to the query.",
+        "answer_quote": "appended to the query",
+        "verdict": "supported",
+        "reason": "The non-count branch appends `$order_by_clause` to `$sql` before calling `get_results()`.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:122-134"
+      },
+      {
+        "claim": "The requested sort field is not checked against an allowed column list.",
+        "answer_quote": "without checking it against an allowed column list",
+        "verdict": "supported",
+        "reason": "Only a nonemptiness check governs inclusion of the requested field.",
+        "code_location": "includes/admin/class-es-campaigns-table.php:128"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the sort field comes from the request",
+        "verdict": "missing",
+        "reason": "Request origin is identified, but the answer does not mention that the helper unslashes the value."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The sort clause is escaped as a string and appended to the query without checking it against an allowed column list.",
+        "verdict": "missing",
+        "reason": "The answer covers the requested column but omits the separate `order` value, which is also escaped and used as SQL syntax without restricting it to fixed directions."
+      }
+    ]
+  }
+}

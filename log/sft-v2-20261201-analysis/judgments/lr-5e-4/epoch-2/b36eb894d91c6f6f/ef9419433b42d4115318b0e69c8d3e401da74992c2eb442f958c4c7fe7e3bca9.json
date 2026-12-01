@@ -1,0 +1,67 @@
+{
+  "response_id": "resp_05a52c4adb708029016b0dc6ec108087d2ad04ce9c41ad2290",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 974,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 446,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1420
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The helper builds a fixed SQL query template.",
+        "answer_quote": "the helper builds a fixed SQL query",
+        "verdict": "supported",
+        "reason": "The template is assembled from SQL literals and table-name constants, without interpolating $id.",
+        "code_location": "includes/class-rsvp-helper.php:65-67"
+      },
+      {
+        "claim": "The query contains two integer placeholders.",
+        "answer_quote": "two integer placeholders",
+        "verdict": "supported",
+        "reason": "Each association comparison uses one %d placeholder.",
+        "code_location": "includes/class-rsvp-helper.php:66-67"
+      },
+      {
+        "claim": "The identifier is passed to the database prepare method separately from the SQL template.",
+        "answer_quote": "passes the supplied identifier separately to the database prepare method",
+        "verdict": "supported",
+        "reason": "The prepare call takes $sql as its first argument and $id as its second and third arguments.",
+        "code_location": "includes/class-rsvp-helper.php:69"
+      },
+      {
+        "claim": "The query's identifier values are constrained.",
+        "answer_quote": "query_values_constrained",
+        "verdict": "supported",
+        "reason": "Both occurrences of the identifier are supplied for %d placeholders during preparation.",
+        "code_location": "includes/class-rsvp-helper.php:66-69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "two integer placeholders",
+        "verdict": "covered",
+        "reason": "The answer identifies both integer placeholders in the association query."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "passes the supplied identifier separately to the database prepare method",
+        "verdict": "missing",
+        "reason": "The answer mentions preparation but does not say that $id is passed twice or that get_results executes the prepared query."
+      }
+    ]
+  }
+}

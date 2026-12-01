@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_0e81c0abd0743013016b0dc6d1ce9c87d2a4d261898c1b25e3",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1129,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 400,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1529
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The lookup uses a string placeholder for the URI value.",
+        "answer_quote": "passes the URI through a string placeholder in the query",
+        "verdict": "supported",
+        "reason": "The repository supplies `[ $uri ]` to `prepare()` for the `%s` placeholder.",
+        "code_location": "Classes/Repo/TestRepo.php:66-69"
+      },
+      {
+        "claim": "The repository executes the lookup query.",
+        "answer_quote": "The query executes",
+        "verdict": "supported",
+        "reason": "`get_results()` receives the `$sql` returned by `prepare()`.",
+        "code_location": "Classes/Repo/TestRepo.php:66-70"
+      },
+      {
+        "claim": "The URI value is a separate argument at execution time.",
+        "answer_quote": "executes with the supplied value as a separate argument",
+        "verdict": "contradicted",
+        "reason": "The value is supplied separately during preparation. The execution call takes `$sql` and `OBJECT`, not `$uri`.",
+        "code_location": "Classes/Repo/TestRepo.php:66-70"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "The query executes with the supplied value as a separate argument.",
+        "verdict": "contradicted",
+        "reason": "The answer identifies the URI placeholder but places the separate argument at execution rather than preparation."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The query executes",
+        "verdict": "covered",
+        "reason": "In context, “The query” refers to the lookup just described. The execution claim is correct despite the incorrect argument detail."
+      }
+    ]
+  }
+}

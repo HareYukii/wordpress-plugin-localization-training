@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_07f480fb5ecf67c4016b0dbc9c780c87d2b6bdb628d624b1eb",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1694,
+    "input_tokens_details": {
+      "cache_write_tokens": 1273,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 1273
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 381,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 2075
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The report selects vendor identifiers from the commission table.",
+        "answer_quote": "selects vendor identifiers from the commission table",
+        "verdict": "supported",
+        "reason": "The SELECT reads c.vendor_id from pv_commission, aliased as c.",
+        "code_location": "508, 515"
+      },
+      {
+        "claim": "When the shop-name lookup runs, its user ID list is built by joining the selected vendor identifiers with commas.",
+        "answer_quote": "builds its user identifier list by joining those identifiers with commas",
+        "verdict": "supported",
+        "reason": "The code plucks vendor_id from the results and, if the list is nonempty, inserts implode(',', $vendor_ids) into the user_id IN clause.",
+        "code_location": "531, 549–553"
+      },
+      {
+        "claim": "The shop-name lookup uses no numeric placeholder for the vendor identifiers.",
+        "answer_quote": "without a numeric placeholder",
+        "verdict": "supported",
+        "reason": "The lookup concatenates the joined list directly into the SQL.",
+        "code_location": "550–555"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer does not mention the two date arguments or their %s placeholders."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "The answer discusses placeholders only for the shop-name lookup, not the commission query’s %d limit binding before execution."
+      }
+    ]
+  }
+}

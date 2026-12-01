@@ -1,0 +1,60 @@
+{
+  "response_id": "resp_07766abf500e965a016b0dbc954a8087d29f026dfc899db552",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 959,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 367,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1326
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "The query selects attendee names.",
+        "answer_quote": "selects attendee names",
+        "verdict": "supported",
+        "reason": "The SELECT list contains firstName and lastName.",
+        "code_location": "includes/class-rsvp-helper.php:65"
+      },
+      {
+        "claim": "The query uses fixed table names.",
+        "answer_quote": "from fixed table names",
+        "verdict": "supported",
+        "reason": "The table references come from the constants ATTENDEES_TABLE and ASSOCIATED_ATTENDEES_TABLE, not the identifier argument.",
+        "code_location": "includes/class-rsvp-helper.php:65-67"
+      },
+      {
+        "claim": "Both association comparisons constrain the identifier value with integer placeholders.",
+        "answer_quote": "Both association identifiers use integer placeholders.",
+        "verdict": "supported",
+        "reason": "The associatedAttendeeID and attendeeID comparisons each use %d, and the query is prepared with an argument for each placeholder.",
+        "code_location": "includes/class-rsvp-helper.php:66-69"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "Both association identifiers use integer placeholders.",
+        "verdict": "covered",
+        "reason": "The answer identifies integer placeholders for both comparisons."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": null,
+        "verdict": "missing",
+        "reason": "Citing line 69 does not state that prepare receives $id twice or that get_results executes the prepared query."
+      }
+    ]
+  }
+}

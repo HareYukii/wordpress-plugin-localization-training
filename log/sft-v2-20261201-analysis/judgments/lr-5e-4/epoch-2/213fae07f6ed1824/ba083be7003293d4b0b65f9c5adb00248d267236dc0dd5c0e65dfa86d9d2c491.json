@@ -1,0 +1,81 @@
+{
+  "response_id": "resp_0d6665c17f1b95f0016b0dc6fb520487d2a082b878164fe354",
+  "model": "gpt-6.2-astra",
+  "usage": {
+    "input_tokens": 1408,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 591,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1999
+  },
+  "status": "graded",
+  "verdict": {
+    "claims": [
+      {
+        "claim": "Tags are removed from the title before output escaping.",
+        "answer_quote": "after tag removal",
+        "verdict": "supported",
+        "reason": "The title is passed through wp_strip_all_tags() before esc_html().",
+        "code_location": "easy-contact-form.php:312"
+      },
+      {
+        "claim": "The title is HTML-escaped for display.",
+        "answer_quote": "the title is HTML-escaped",
+        "verdict": "supported",
+        "reason": "The result of esc_html() is inserted as text inside the strong element.",
+        "code_location": "easy-contact-form.php:312"
+      },
+      {
+        "claim": "The form ID is escaped for text output.",
+        "answer_quote": "The form ID is escaped for text",
+        "verdict": "supported",
+        "reason": "The ID column echoes esc_html( $post_id ).",
+        "code_location": "easy-contact-form.php:318"
+      },
+      {
+        "claim": "The form ID is escaped for attribute output.",
+        "answer_quote": "escaped for text and attribute output",
+        "verdict": "supported",
+        "reason": "The shortcode column uses esc_attr( $post_id ) inside the quoted input value.",
+        "code_location": "easy-contact-form.php:324"
+      },
+      {
+        "claim": "The editor column escapes its link URLs for output.",
+        "answer_quote": "The editor links encode their URLs",
+        "verdict": "supported",
+        "reason": "The edit, conditional duplicate, and delete href values use esc_url().",
+        "code_location": "easy-contact-form.php:330–333"
+      },
+      {
+        "claim": "The form ID is escaped where it is inserted directly into a query argument.",
+        "answer_quote": "escape the form ID in query arguments",
+        "verdict": "supported",
+        "reason": "The conditional duplicate link concatenates esc_attr( $post_id ) into its post query argument.",
+        "code_location": "easy-contact-form.php:331"
+      }
+    ],
+    "required_facts": [
+      {
+        "fact_id": "F01",
+        "answer_quote": "the title is HTML-escaped after tag removal",
+        "verdict": "covered",
+        "reason": "This identifies the HTML text escaping applied to the displayed title."
+      },
+      {
+        "fact_id": "F02",
+        "answer_quote": "The form ID is escaped for text and attribute output.",
+        "verdict": "covered",
+        "reason": "The attribute-output claim and the citation to line 324 identify the escaping of the ID in the shortcode input value."
+      }
+    ]
+  }
+}
